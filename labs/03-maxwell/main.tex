@@ -16,8 +16,6 @@
 \renewcommand{\ucu@labelteacher}{Викладач}
 \makeatother
 
-\labdate{РРРР-ММ-ДД}
-
 \usepackage{float}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
@@ -42,42 +40,43 @@
 
 \section{Теоретичні відомості}
 
-\textbf{Поняття та величини, що використовуються в роботі:}
-\begin{itemize}
-  \item \textbf{Імпульс частинки:} $\vec p = m\vec\upsilon$.
-  \item \textbf{Момент імпульсу частинки:} $\vec L = [\vec r\times\vec p] = m[\vec r\times\vec\upsilon]$.
-  \item \textbf{Момент сили:} $\vec M = [\vec r\times\vec F]$.
-  \item \textbf{Кінетична енергія частинки:} $T = \dfrac{m\upsilon^2}{2}$.
-  \item \textbf{Система центру мас (Ц-система)} — система відліку, початок якої знаходиться у центрі мас системи частинок; у ній система частинок як ціле перебуває в спокої.
-  \item \textbf{Плоский рух твердого тіла} — рух, при якому всі точки тіла рухаються в паралельних площинах.
-  % TODO: інерція, момент інерції (місце під тензори, формули 8.17–8.24 методички)
-\end{itemize}
-
-\textbf{Зміна імпульсу та моменту імпульсу частинки:}
+\textbf{Рівняння моментів.} Для частинки з імпульсом $\vec p = m\vec\upsilon$ ($d\vec p/dt = \vec F$) момент імпульсу $\vec L = [\vec r\times\vec p]$, момент сили $\vec M = [\vec r\times\vec F]$. Оскільки $[\vec\upsilon\times m\vec\upsilon] = 0$,
 \begin{equation}
-  \frac{d\vec p}{dt} = \vec F, \tag{8.1}
+  \frac{d\vec L}{dt} = [\dot{\vec r}\times\vec p] + [\vec r\times\dot{\vec p}] = [\vec r\times\vec F] = \vec M. \tag{8.3}
 \end{equation}
+Для системи частинок внутрішні сили попарно рівні й протилежні (III закон Ньютона), тому їхні сумарна сила й сумарний момент дорівнюють нулю: $d\vec P/dt = \vec F^{\,\text{зовн}}$, $d\vec L/dt = \vec M^{\,\text{зовн}}$ (8.7, 8.12). Імпульс (момент імпульсу) зберігається, якщо сума зовнішніх сил (моментів) дорівнює нулю.
+
+\textbf{Кінематика обертання.} При повороті на малий кут $d\vec\varphi$ точка тіла зміщується на $d\vec r = [d\vec\varphi\times\vec r]$ (8.14). Поділивши на $dt$ і продиференціювавши ще раз, отримаємо
 \begin{equation}
-  \frac{d\vec L}{dt} = \vec M \quad \text{(рівняння моментів)}, \tag{8.3}
+  \vec\upsilon = [\vec\omega\times\vec r], \qquad
+  \vec a = \Bigl[\frac{d\vec\omega}{dt}\times\vec r\Bigr] + \Bigl[\vec\omega\times\frac{d\vec r}{dt}\Bigr] = [\vec\beta\times\vec r] + [\vec\omega\times[\vec\omega\times\vec r]], \tag{8.15, 8.16}
 \end{equation}
-де $\vec F$ — сума прикладених сил, $\vec M$ — сумарний момент сил.
+де перший доданок — тангенціальне прискорення, другий — нормальне.
 
-\textbf{Для системи частинок} змінюють імпульс і момент імпульсу лише зовнішні сили:
+\textbf{Момент інерції.} Підставивши $\vec\upsilon_i = [\vec\omega\times\vec r_i]$ у $\vec L = \sum m_i[\vec r_i\times\vec\upsilon_i]$, отримаємо $L_i = \sum_j I_{ij}\omega_j$ з тензором інерції $I_{ij} = \int\rho\,(r^2\delta_{ij} - x_ix_j)\,dV$. Для осі $z$
 \begin{equation}
-  \frac{d\vec P}{dt} = \vec F^{\,\text{зовн}}, \qquad \frac{d\vec L}{dt} = \vec M^{\,\text{зовн}}. \tag{8.7, 8.12}
+  I_{zz} = \int\rho\,(r^2 - z^2)\,dV = \int r_\perp^2\,dm, \tag{8.20}
+\end{equation}
+де $r_\perp$ — відстань до осі, і рівняння моментів набуває вигляду $I\beta_z = M_z$ (8.24).
+
+\textbf{Рух маятника Максвелла} плоский (усі точки рухаються в паралельних площинах, $\vec\upsilon_\text{пост} \perp \vec\omega$): обертання навколо осі OO$'$ через центр мас і поступальний рух центра мас по вертикалі. Діють сила тяжіння $m\vec g$ і натяг двох ниток $2\vec T$; момент відносно OO$'$ має лише натяг (плече $r_c$), бо сила тяжіння прикладена на осі. Нитка не проковзує, тому прискорення центра мас дорівнює тангенціальному прискоренню точки на поверхні стержня: $\vec a = [\vec\beta\times\vec r_c]$. Система $m\vec a = m\vec g + 2\vec T$, $I\vec\beta = \vec M(2\vec T)$, $\vec a = [\vec\beta\times\vec r_c]$ у проєкціях на вертикаль і на вісь OO$'$:
+\begin{equation}
+  ma = mg - 2T, \qquad I\beta = 2Tr_c, \qquad a = \beta r_c
+  \quad\Rightarrow\quad
+  a = g\,\frac{mr_c^2}{I + mr_c^2} = \text{const}. \tag{8.28, 8.29}
+\end{equation}
+Центр мас рухається рівноприскорено без початкової швидкості, тож $a = 2h/\tau^2$. Прирівнявши до (8.29):
+\begin{equation}
+  \tau^2 = \frac{2h\,(I + mr_c^2)}{g\,mr_c^2}
+  \quad\Rightarrow\quad
+  I = mr_c^2\left(\frac{g\tau^2}{2h} - 1\right). \tag{8.30}
 \end{equation}
 
-\begin{keyfacts}
-\textbf{Умови збереження:} імпульс зберігається, якщо сума (зовнішніх) сил дорівнює нулю; момент імпульсу зберігається, якщо сумарний момент (зовнішніх) сил дорівнює нулю.
-\end{keyfacts}
-
-\textbf{Зв'язок лінійних і кутових величин при обертальному русі:}
-\begin{align}
-  d\vec r &= [d\vec\varphi\times\vec r], \tag{8.14}\\
-  \vec\upsilon &= [\vec\omega\times\vec r], \tag{8.15}\\
-  \vec a &= [\vec\beta\times\vec r] + [\vec\omega\times[\vec\omega\times\vec r]], \tag{8.16}
-\end{align}
-де перший доданок у (8.16) — тангенціальна складова прискорення, другий — нормальна.
+\textbf{Момент інерції порожнистого циліндра} висоти $b$ з радіусами $r_1 < r_2$ за (8.20), з $dm = 2\pi\rho b\,r\,dr$:
+\begin{equation}
+  I = \int_{r_1}^{r_2} r^2\,dm = \frac{\pi\rho b}{2}\left(r_2^4 - r_1^4\right) = \frac12 m\left(r_1^2 + r_2^2\right). \tag{8.32}
+\end{equation}
+Звідси моменти інерції кільця, диска з отвором ($r_1 = r_c$) і стержня ($r_1 = 0$), а за адитивністю — усього маятника ((8.33)--(8.36), розділ «Обробка результатів»).
 
 \section{Хід роботи та результати вимірювань}
 

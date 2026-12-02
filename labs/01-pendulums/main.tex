@@ -32,8 +32,6 @@
 \renewcommand{\ucu@labelteacher}{Викладач}
 \makeatother
 
-\labdate{2026-10-13}
-
 \usepackage{float}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
@@ -64,15 +62,59 @@
 \section{Теоретичні відомості}
 % Основні формули, з яких обчислюються шукані величини, з короткими
 % поясненнями позначень.
-Математичний маятник — матеріальна точка на невагомому нерозтяжному підвісі довжини \(l\). За малих коливань період і прискорення вільного падіння
+\textbf{Гармонічні коливання.} Величина \(x(t) = A\sin(\omega t + \varphi_0)\) з амплітудою \(A\) і циклічною частотою \(\omega = 2\pi/T\) має \(\ddot x = -A\omega^{2}\sin(\omega t + \varphi_0) = -\omega^{2}x\). Тож кожне рівняння виду \(\ddot x + \omega^{2}x = 0\) (рівняння гармонічного осцилятора) описує коливання з періодом \(T = 2\pi/\omega\).
+
+\textbf{Математичний маятник} — матеріальна точка маси \(m\) на невагомому нерозтяжному підвісі довжини \(l\). Дуга \(x = l\theta\), тому \(a_\tau = l\ddot\theta\). Проєкція другого закону Ньютона \(m\vec a = m\vec g + \vec T\) на дотичну до траєкторії за малих кутів (\(\sin\theta \approx \theta\)):
+\begin{equation}
+  ml\ddot\theta = -mg\sin\theta
+  \quad\Rightarrow\quad
+  \ddot\theta + \omega_0^{2}\theta = 0, \qquad \omega_0 = \sqrt{\frac{g}{l}}.
+  \tag{2.10}
+\end{equation}
+Те саме дає закон збереження енергії. Швидкість \(\upsilon = l\dot\theta\), висота підйому \(h = l(1-\cos\theta) = 2l\sin^{2}(\theta/2) \approx l\theta^{2}/2\):
+\[
+  \tfrac12 ml^{2}\dot\theta^{2} + \tfrac12 mgl\,\theta^{2} = \text{const}
+  \;\xrightarrow{\;d/dt\;}\;
+  ml^{2}\dot\theta\ddot\theta + mgl\,\theta\dot\theta = 0
+  \;\Rightarrow\;
+  \ddot\theta + \frac{g}{l}\,\theta = 0.
+\]
+Розв'язок \(\theta(t) = A\sin(\omega_0 t + \varphi_0)\), тому
 \begin{equation}
   T = 2\pi\sqrt{\frac{l}{g}}, \qquad
   g = \frac{4\pi^{2} l}{T^{2}}.
-  \tag{2.13}
+  \tag{2.13а,б}
   \label{eq:g-math}
 \end{equation}
 
-Оборотний маятник — фізичний маятник із двома паралельними осями підвісу. Якщо періоди коливань відносно цих осей однакові, відстань між ними дорівнює зведеній довжині \(l_{\text{зв}}\), і
+\textbf{Фізичний маятник} — тверде тіло з моментом інерції \(I\) відносно осі підвісу, центр мас якого лежить на відстані \(d\) від осі. Момент сили тяжіння \(M = -mgd\sin\theta\), і рівняння моментів \(I\beta = M\) за малих кутів дає
+\begin{equation}
+  I\ddot\theta = -mgd\,\theta
+  \quad\Rightarrow\quad
+  \omega_0 = \sqrt{\frac{mgd}{I}}, \qquad
+  T = 2\pi\sqrt{\frac{I}{mgd}} = 2\pi\sqrt{\frac{l_{\text{зв}}}{g}}, \qquad
+  l_{\text{зв}} = \frac{I}{md}.
+  \tag{2.25, 2.31}
+\end{equation}
+(Той самий результат дає диференціювання енергії \(\frac12 I\dot\theta^{2} + \frac12 mgd\,\theta^{2} = \text{const}\).) Математичний маятник — частинний випадок фізичного: \(I = ml^{2}\), \(d = l\), і \(T = 2\pi\sqrt{ml^{2}/(mgl)} = 2\pi\sqrt{l/g}\). Отже, фізичний маятник коливається як математичний довжини \(l_{\text{зв}}\). За теоремою Штейнера \(I = I_C + md^{2}\), де \(I_C\) — момент інерції відносно осі через центр мас:
+\begin{equation}
+  T = 2\pi\sqrt{\frac{I_C + md^{2}}{mgd}}, \qquad
+  l_{\text{зв}} = d + \frac{I_C}{md}.
+  \tag{2.32}
+\end{equation}
+
+\textbf{Оборотний маятник.} Нехай ножі A і B лежать по різні боки від центра мас на відстанях \(d_A \ne d_B\). Якщо періоди на них однакові, то за (2.32)
+\[
+  \frac{I_C + md_A^{2}}{d_A} = \frac{I_C + md_B^{2}}{d_B}
+  \;\Rightarrow\;
+  I_C(d_B - d_A) = md_Ad_B(d_B - d_A)
+  \;\Rightarrow\;
+  I_C = md_Ad_B,
+\]
+\[
+  T_A = T_B = 2\pi\sqrt{\frac{md_Ad_B + md_A^{2}}{mgd_A}} = 2\pi\sqrt{\frac{d_A + d_B}{g}}.
+\]
+Отже, при \(T_A = T_B\) зведена довжина дорівнює відстані між ножами \(l_{\text{зв}} = d_A + d_B\). Її вимірюють безпосередньо, без \(I_C\) і положення центра мас:
 \begin{equation}
   g = \frac{4\pi^{2} l_{\text{зв}}}{T^{2}}.
   \tag{2.33б}

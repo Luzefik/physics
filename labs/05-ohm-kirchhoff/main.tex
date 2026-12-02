@@ -1,0 +1,412 @@
+% !TeX program = xelatex
+% ==========================================================================
+% Лабораторна робота № 5 — кола постійного струму (електрика).
+% Темплейт за методичкою elektryka_Lab_ohm-kirchhoff.pdf у цій же теці.
+% Порожні клітинки таблиць і осі графіків — заповніть своїми вимірюваннями.
+% Шукайте позначки «ЗАПОВНИТИ».
+% ==========================================================================
+\documentclass[ukrainian]{ucaphyslab}
+
+\labtitle{Дослідження електричних кіл постійного струму: закон Ома,
+  правила Кірхгофа, подільник напруги та еквівалент Тевенена}
+\labsubtitle{Лабораторна робота № 5}
+
+\student{Довбенчук Олена}
+\student{Кульбаба Андрій}
+\student{Магарита Ія}
+\student{Пастарнак Марко}
+
+\makeatletter
+\renewcommand{\ucu@labelstudent}{Студенти}
+\renewcommand{\ucu@labelteacher}{Викладач}
+\makeatother
+
+\teacher{Володимир Коломієць}
+
+\labdate{РРРР-ММ-ДД} % ЗАПОВНИТИ
+
+\usepackage{float}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\sisetup{uncertainty-mode=separate}
+\definecolor{series1}{HTML}{2673d1}
+\definecolor{series2}{HTML}{EB6834}
+
+% Спільний стиль усіх графіків звіту
+\pgfplotsset{labplot/.style={
+  width=0.85\linewidth, height=6.5cm,
+  ymajorgrids, grid style={gray!25},
+  axis lines*=left,
+  legend style={draw=none, at={(0.5,1.02)}, anchor=south, legend columns=2, font=\small},
+}}
+
+\begin{document}
+\maketitlepage
+
+\section{Мета роботи}
+\begin{enumerate}
+  \item Дослідити залежність сили струму від прикладеної напруги й опору провідника,
+        експериментально перевірити закон Ома для однорідної ділянки кола.
+  \item Розрахувати розгалужене коло за правилами Кірхгофа й кількісно перевірити
+        виконання законів збереження заряду та енергії.
+  \item Вивчити принцип роботи резистивного подільника напруги, з'ясувати вплив опору
+        навантаження на його вихідну напругу.
+  \item Одержати та перевірити еквівалентну схему Тевенена для резистивної мережі;
+        визначити її напругу холостого ходу та еквівалентний вихідний опір.
+\end{enumerate}
+
+\section{Прилади та обладнання}
+% ЗАПОВНИТИ: моделі приладів, межі вимірювання, паспортні похибки.
+\begin{itemize}
+  \item Низьковольтне джерело постійної напруги з обмеженням струму: блок живлення
+        навчального набору Amperia ($\mathcal{E}_1$) та лабораторний блок живлення FNIRSI ($\mathcal{E}_2$);
+  \item цифрові мультиметри (модель: \underline{\hspace{3cm}}, вхідний опір у режимі
+        вольтметра $R_V \approx \SI{10}{\mega\ohm}$ — уточнити за паспортом);
+  \item навчальні модулі Amperia / монтажна плата, з'єднувальні провідники, перемикачі;
+  \item набір резисторів: \SIlist{100;220;470}{\ohm}; \SIlist{1;2.2;10}{\kilo\ohm};
+        \SIlist{1;10}{\mega\ohm}; потенціометр $\approx\SI{10}{\kilo\ohm}$;
+  \item цифровий осцилограф зі щупами 1:1 та 10:1 (для досліду 5).
+\end{itemize}
+
+\section{Теоретичні відомості}
+
+\textbf{Закон Ома.} Для омічного ізотропного середовища локальна форма закону Ома
+$\vec{j} = \sigma\vec{E}$. Для однорідного провідника довжини $l$ і перерізу $S$
+($E = U/l$, $j = I/S$) отримуємо
+\begin{equation}
+  U = IR, \qquad R = \rho\,\frac{l}{S}, \qquad \rho = \frac{1}{\sigma}. \label{eq:ohm}
+\end{equation}
+Нахил вольт-амперної характеристики $I(U)$ дорівнює провідності $1/R$. Опір залежить від
+температури: $R(T) \approx R(T_0)\bigl[1 + \alpha(T - T_0)\bigr]$. Потужність, що виділяється
+на резисторі,
+\begin{equation}
+  P = UI = I^2R = \frac{U^2}{R}. \label{eq:power}
+\end{equation}
+
+\textbf{Правила Кірхгофа.} Перше правило (збереження заряду): алгебраїчна сума струмів
+у вузлі дорівнює нулю. Друге правило (енергетичний баланс): уздовж замкненого контуру
+\begin{equation}
+  \sum_k I_k = 0, \qquad \sum_k I_k R_k = \sum_k \mathcal{E}_k, \label{eq:kirchhoff}
+\end{equation}
+де знаки доданків визначаються вибраним напрямком обходу, напрямками струмів і
+полярністю джерел.
+
+\textbf{Подільник напруги.} Для двох послідовних резисторів $R_1$ (верхнє плече) і $R_2$
+(нижнє плече) без навантаження
+\begin{equation}
+  U_\text{out} = U_\text{in}\,\frac{R_2}{R_1 + R_2}, \qquad k = \frac{U_\text{out}}{U_\text{in}}. \label{eq:divider}
+\end{equation}
+Навантаження $R_L$ вмикається паралельно до $R_2$, тож $R_{2L} = R_2 R_L/(R_2 + R_L)$ і
+\begin{equation}
+  U_\text{out} = U_\text{in}\,\frac{R_2 R_L}{R_1 R_2 + R_1 R_L + R_2 R_L}. \label{eq:divider-load}
+\end{equation}
+Вольтметр із вхідним опором $R_V$ також є навантаженням: у \eqref{eq:divider-load} слід
+підставити $R_L = R_V$.
+
+\textbf{Теорема Тевенена.} Лінійну двополюсну мережу з боку двох затискачів можна замінити
+ідеальним джерелом $U_\text{Th}$ із послідовним опором $R_\text{Th}$. Для подільника
+\begin{equation}
+  U_\text{Th} = U_\text{oc} = U_\text{in}\,\frac{R_2}{R_1 + R_2}, \qquad
+  R_\text{Th} = R_1 \parallel R_2 = \frac{R_1 R_2}{R_1 + R_2}. \label{eq:thevenin}
+\end{equation}
+Під навантаженням $R_L$:
+\begin{equation}
+  U_L = U_\text{Th} - I_L R_\text{Th}, \qquad I_L = \frac{U_L}{R_L}, \label{eq:thevenin-line}
+\end{equation}
+тобто графік $U_L(I_L)$~— пряма з перетином $U_\text{Th}$ і нахилом $-R_\text{Th}$.
+За однією парою вимірювань: $R_\text{Th} = R_L\,(U_\text{oc}/U_L - 1)$.
+
+\section{Хід роботи та результати вимірювань}
+
+\subsection{Дослід 1. Закон Ома для однорідної ділянки кола}
+\begin{enumerate}
+  \item Зібрали схему (амперметр послідовно, вольтметр паралельно до резистора)
+        з резистором номіналом \SI{100}{\ohm}; омметром виміряли його фактичний опір $R_\text{вим}$.
+  \item Встановили обмеження струму $\leq\SI{0.10}{\ampere}$; для резистора \SI{0.25}{\watt}
+        напругу не підвищували понад \SI{4.0}{\volt} ($P \leq \SI{0.16}{\watt}$).
+  \item Змінювали напругу від \SI{0.5}{\volt} до \SI{4.0}{\volt} з кроком \SI{0.5}{\volt},
+        записуючи $U$ та $I$.
+  \item Повторили серію для другого резистора (\SI{220}{\ohm}).
+\end{enumerate}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{@{}c cccc c cccc@{}}
+    \toprule
+    & \multicolumn{4}{c}{$R_\text{вим} = \underline{\hspace{1.2cm}}$~Ом}
+    && \multicolumn{4}{c}{$R_\text{вим} = \underline{\hspace{1.2cm}}$~Ом} \\
+    \cmidrule{2-5}\cmidrule{7-10}
+    № & $U$, В & $I$, мА & $U/I$, Ом & $P$, Вт && $U$, В & $I$, мА & $U/I$, Ом & $P$, Вт \\
+    \midrule
+    1 & & & & && & & & \\
+    2 & & & & && & & & \\
+    3 & & & & && & & & \\
+    4 & & & & && & & & \\
+    5 & & & & && & & & \\
+    6 & & & & && & & & \\
+    7 & & & & && & & & \\
+    8 & & & & && & & & \\
+    \bottomrule
+  \end{tabular}
+  \caption{Вольт-амперні характеристики двох резисторів}
+\end{table}
+
+\subsection{Дослід 2. Правила Кірхгофа в розгалуженому колі}
+\begin{enumerate}
+  \item Виміряли опори $R_1$–$R_5$ омметром у знеструмленому колі.
+  \item Зібрали розгалужене коло з двома джерелами ($\mathcal{E}_1 \approx \SI{2.0}{\volt}$ — Amperia,
+        $\mathcal{E}_2 \approx \SI{4.0}{\volt}$ — FNIRSI).
+  \item Склали вузлові та два незалежні контурні рівняння, розрахували очікувані струми.
+  \item Виміряли струми в гілках (розриваючи лише ту гілку, де стоїть амперметр) і
+        падіння напруги на кожному резисторі.
+\end{enumerate}
+
+% ЗАПОВНИТИ: схема кола з позначеними вузлами й напрямками струмів, напр.
+% \begin{figure}[H]\centering
+%   \includegraphics[width=0.6\linewidth]{kirchhoff-scheme.png}
+%   \caption{Розгалужене коло для перевірки правил Кірхгофа}
+% \end{figure}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    Величина & Номінальне / розрахункове & Виміряне / обчислене \\
+    \midrule
+    \multicolumn{3}{@{}l}{\emph{Джерела живлення}} \\
+    $\mathcal{E}_1$, В & & \\
+    $\mathcal{E}_2$, В & & \\
+    \midrule
+    \multicolumn{3}{@{}l}{\emph{Опори резисторів}} \\
+    $R_1$, Ом & & \\
+    $R_2$, Ом & & \\
+    $R_3$, Ом & & \\
+    $R_4$, Ом & & \\
+    $R_5$, Ом & & \\
+    \midrule
+    \multicolumn{3}{@{}l}{\emph{Напруги на резисторах (зі знаком)}} \\
+    $U_{R_1}$, В & & \\
+    $U_{R_2}$, В & & \\
+    $U_{R_3}$, В & & \\
+    $U_{R_4}$, В & & \\
+    $U_{R_5}$, В & & \\
+    \midrule
+    \multicolumn{3}{@{}l}{\emph{Струми та перевірка правил Кірхгофа}} \\
+    $I_1$ (верхня гілка), мА & & \\
+    $I_2$ (середня гілка), мА & & \\
+    $I_3$ (нижня гілка), мА & & \\
+    $I_1 + I_2 + I_3$, мА & 0 & \\
+    \bottomrule
+  \end{tabular}
+  \caption{Розгалужене коло: параметри, напруги та струми}
+\end{table}
+
+\subsection{Дослід 3. Подільник напруги та вплив навантаження}
+Подільник $R_1 = R_2 = \SI{1}{\kilo\ohm}$, $U_\text{вх} = \SI{6}{\volt}$. Теоретичні значення
+обчислено за \eqref{eq:divider} та \eqref{eq:divider-load} до вимірювання.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    $R_L$, Ом & $U_\text{теор}$, В & $U_\text{вим}$, В & $I_L$, мА & Відхилення, \% \\
+    \midrule
+    Без навантаження & & & 0 & \\
+    470   & & & & \\
+    1000  & & & & \\
+    2200  & & & & \\
+    10000 & & & & \\
+    \bottomrule
+  \end{tabular}
+  \caption{Подільник $R_1 = R_2 = \SI{1}{\kilo\ohm}$ під навантаженням}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    $R_L$, Ом & $U_\text{теор}$, В & $U_\text{вим}$, В & $I_L$, мА & Відхилення, \% \\
+    \midrule
+    Без навантаження & & & 0 & \\
+    470   & & & & \\
+    1000  & & & & \\
+    2200  & & & & \\
+    10000 & & & & \\
+    \bottomrule
+  \end{tabular}
+  \caption{Подільник $R_1 = R_2 = \SI{10}{\kilo\ohm}$ під навантаженням (те саме відношення опорів)}
+\end{table}
+
+\subsection{Дослід 4. Параметри Тевенена}
+Для подільника з досліду 3 за \eqref{eq:thevenin}: $U_\text{Th} = \underline{\hspace{1.5cm}}$~В,
+$R_\text{Th} = \underline{\hspace{1.5cm}}$~Ом. Модельна напруга
+$U_\text{модель} = U_\text{Th}\,R_L/(R_\text{Th} + R_L)$.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{@{}ccccc@{}}
+    \toprule
+    $R_L$, Ом & $U_L$, В & $I_L$, А & $U_\text{модель}$, В & $U_L - U_\text{модель}$, В \\
+    \midrule
+    470   & & & & \\
+    1000  & & & & \\
+    2200  & & & & \\
+    10000 & & & & \\
+    \bottomrule
+  \end{tabular}
+  \caption{Навантажувальна характеристика подільника}
+\end{table}
+
+\subsection{Дослід 5 (розширене завдання). Вхідний опір вимірювальних приладів}
+% Якщо дослід не виконували — видаліть цей підрозділ і відповідний у «Обробці».
+$U_\text{вх} = \SI{6}{\volt}$; теоретичне значення — за \eqref{eq:divider-load} з $R_L = R_V$.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    $R_1 = R_2$ & Прилад / режим & $R_V$, МОм & $U_\text{теор}$, В & $U_\text{вим}$, В \\
+    \midrule
+    \SI{1}{\mega\ohm}  & Мультиметр & & & \\
+    \SI{1}{\mega\ohm}  & Осцилограф & & & \\
+    \SI{10}{\mega\ohm} & Мультиметр & & & \\
+    \SI{10}{\mega\ohm} & Осцилограф & & & \\
+    \bottomrule
+  \end{tabular}
+  \caption{Високоомний подільник і вплив вольтметра}
+\end{table}
+
+\subsection{Дослід 6 (розширене завдання). Регульований подільник із потенціометра}
+% Якщо дослід не виконували — видаліть цей підрозділ.
+Потенціометр $R_p = \underline{\hspace{1.5cm}}$~кОм, $U_\text{вх} = \SI{5}{\volt}$,
+навантаження $R_L \approx \SI{1}{\kilo\ohm}$.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{@{}cccc@{}}
+    \toprule
+    $R_b/R_p$ & $U_\text{теор}$, В & $U_\text{без нав.}$, В & $U_\text{з нав.}$, В \\
+    \midrule
+    0.0 & & & \\
+    0.2 & & & \\
+    0.5 & & & \\
+    0.8 & & & \\
+    1.0 & & & \\
+    \bottomrule
+  \end{tabular}
+  \caption{Вихідна напруга регульованого подільника}
+\end{table}
+
+\section{Обробка результатів}
+
+\subsection{Вольт-амперні характеристики}
+Точки апроксимовано прямою $I = aU + b$ (струм в амперах), звідки $R_\text{гр} = 1/a$.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[labplot,
+      xlabel={$U$, В}, ylabel={$I$, мА},
+      xmin=0, xmax=4.5, ymin=0, ymax=45,
+    ]
+      % ЗАПОВНИТИ: (U, I) для кожного резистора
+      % \addplot[color=series1, only marks, mark=*, mark size=2pt] coordinates {(0.5,5.0) (1.0,10.0)};
+      % \addlegendentry{$R_1$}
+      % \addplot[color=series2, only marks, mark=square*, mark size=2pt] coordinates {(0.5,2.3) (1.0,4.5)};
+      % \addlegendentry{$R_2$}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Вольт-амперні характеристики резисторів}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    Резистор & $R_\text{вим}$, Ом & $a$, См & $R_\text{гр} = 1/a$, Ом & $|R_\text{гр} - R_\text{вим}|/R_\text{вим}$, \% \\
+    \midrule
+    100 Ом & & & & \\
+    220 Ом & & & & \\
+    \bottomrule
+  \end{tabular}
+  \caption{Опір за нахилом ВАХ і за омметром}
+\end{table}
+
+\subsection{Перевірка правил Кірхгофа}
+% ЗАПОВНИТИ: рівняння для вузлів і двох контурів з підставленими числами;
+% алгебраїчні суми струмів у вузлах та змін потенціалу в контурах.
+Вузол \underline{\hspace{1cm}}: $\sum I = \underline{\hspace{2cm}}$~мА.
+Контур 1: $\sum IR - \sum\mathcal{E} = \underline{\hspace{2cm}}$~В.
+Контур 2: $\sum IR - \sum\mathcal{E} = \underline{\hspace{2cm}}$~В.
+
+\subsection{Подільник під навантаженням}
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[labplot,
+      xmode=log, xlabel={$R_L$, Ом}, ylabel={$U_\text{out}$, В},
+      xmin=300, xmax=15000, ymin=0, ymax=3.5,
+    ]
+      % Теоретична крива (3) для U_in = 6 В, R1 = R2 = 1 кОм — ЗАМІНИТИ на виміряні опори
+      \addplot[color=series1, thick, domain=300:15000, samples=100]
+        {6*1000*x/(1000*1000 + 1000*x + 1000*x)};
+      \addlegendentry{теорія, 1 кОм}
+      % ЗАПОВНИТИ: виміряні точки
+      % \addplot[color=series1, only marks, mark=*] coordinates {(470,...) (1000,...) (2200,...) (10000,...)};
+      % \addlegendentry{експеримент, 1 кОм}
+      \addplot[color=series2, thick, dashed, domain=300:15000, samples=100]
+        {6*10000*x/(10000*10000 + 10000*x + 10000*x)};
+      \addlegendentry{теорія, 10 кОм}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Залежність вихідної напруги подільника від опору навантаження}
+\end{figure}
+
+\subsection{Еквівалент Тевенена}
+Точки $U_L(I_L)$ апроксимовано прямою $U_L = a + bI_L$ (струм в амперах):
+$U_\text{Th,гр} = a = \underline{\hspace{1.5cm}}$~В, $R_\text{Th,гр} = -b = \underline{\hspace{1.5cm}}$~Ом.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[labplot,
+      xlabel={$I_L$, мА}, ylabel={$U_L$, В},
+      xmin=0, xmax=5, ymin=0, ymax=3.5,
+    ]
+      % ЗАПОВНИТИ: (I_L у мА, U_L у В); нахил на графіку тоді в кОм!
+      % \addplot[color=series1, only marks, mark=*] coordinates {(...,...)};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Навантажувальна характеристика $U_L(I_L)$}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Параметр & За формулою \eqref{eq:thevenin} & За графіком & Відхилення, \% \\
+    \midrule
+    $U_\text{Th}$, В & & & \\
+    $R_\text{Th}$, Ом & & & \\
+    \bottomrule
+  \end{tabular}
+  \caption{Параметри Тевенена: розрахунок і експеримент}
+\end{table}
+
+% Приклад врізки з ключовим результатом (опційно):
+% \begin{keyfacts}
+% \textbf{Результат:} $R_\text{Th} = (500 \pm 5)$~Ом \textperiodcentered\ $U_\text{Th} = (3.00 \pm 0.01)$~В
+% \end{keyfacts}
+
+\section{Висновки}
+% ЗАПОВНИТИ. Що варто обговорити:
+%  - чи лінійна ВАХ у дослідженому діапазоні; R_гр vs R_вим;
+%  - з якою точністю виконуються правила Кірхгофа і що дає нев'язку;
+%  - чому подільники 1 кОм і 10 кОм з однаковим k по-різному реагують на навантаження;
+%  - чи достатньо U_oc для прогнозу поведінки під навантаженням (ні — потрібен R_Th);
+%  - вплив вхідного опору вольтметра на високоомний подільник.
+Сформулюйте висновки щодо кожної з чотирьох цілей роботи.
+
+% \ucuprintbibliography
+
+\end{document}
