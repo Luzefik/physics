@@ -1,0 +1,692 @@
+% !TeX program = xelatex
+% ==========================================================================
+% Лабораторна робота № 6 — частотні властивості RC- та RLC-фільтрів.
+% Методичка: elektryka_Lab_filters.pdf; вихідні дані й розрахунки:
+% «Лабораторна 6.xlsx» у цій же теці (усі числа звіту перевірено повторним
+% розрахунком із сирих вимірювань).
+% ==========================================================================
+\documentclass[ukrainian]{ucaphyslab}
+
+\labtitle{Дослідження частотних властивостей RC- та RLC-фільтрів}
+\labsubtitle{Лабораторна робота № 6}
+
+\student{Довбенчук Олена}
+\student{Кульбаба Андрій}
+\student{Магарита Ія}
+\student{Пастарнак Марко}
+
+\makeatletter
+\renewcommand{\ucu@labelstudent}{Студенти}
+\renewcommand{\ucu@labelteacher}{Викладач}
+\makeatother
+
+\teacher{Володимир Коломієць}
+
+\labdate{30.11.2026}
+
+\usepackage{float}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[european]{circuitikz}
+\sisetup{uncertainty-mode=separate, range-phrase={\text{–}}, range-units=single,
+  list-pair-separator={ і }, list-final-separator={ і }}
+\definecolor{series1}{HTML}{2673d1}
+\definecolor{series2}{HTML}{EB6834}
+
+% Спільний стиль усіх графіків звіту
+\pgfplotsset{labplot/.style={
+  width=0.85\linewidth, height=6.5cm,
+  ymajorgrids, xmajorgrids, grid style={gray!25},
+  axis lines*=left,
+  legend style={draw=none, at={(0.5,1.02)}, anchor=south, legend columns=2, font=\small},
+}}
+
+% Виміряні параметри елементів (СІ) для модельних кривих
+\def\Rone{997}
+\def\Rtwo{4520}
+\def\RL{84.7}
+\def\Lind{0.047}
+\def\Ccap{9.8e-8}
+
+\begin{document}
+\maketitlepage
+
+\section{Мета роботи}
+\begin{enumerate}
+  \item Дослідити закономірності проходження синусоїдального змінного сигналу через пасивні фільтри
+  низьких та високих частот і резонансний смуговий фільтр.
+  \item Вивчити частотну залежність ємнісного та індуктивного реактивних опорів, зв'язок струму й
+  напруги за амплітудою і фазою та фізичний зміст повного опору (імпедансу).
+  \item Визначити коефіцієнт передавання, частоти зрізу, часову сталу RC-кола, резонансну частоту,
+  ширину смуги пропускання та добротність.
+\end{enumerate}
+\begin{table}[H]
+  \centering
+  \begin{tabular}{@{}lccl@{}}
+    \toprule
+    Елемент & Значення & Одиниця & Спосіб визначення \\
+    \midrule
+    $R_1$ (ФНЧ і ФВЧ) & \num{997} & Ом & мультиметр \\
+    $R_2$ (смуговий фільтр) & \num{4520} & Ом & мультиметр, резистор \\
+    $C$ & \num{98} & нФ & мультиметр, $100$~нФ  \\
+    $L$ & \num{47} & мГн &  котушка \\
+    $R_L$ (опір обмотки) & \num{84.7} & Ом & мультиметр \\
+    \bottomrule
+  \end{tabular}
+  \caption{Фактичні параметри елементів}
+  \label{tab:params}
+\end{table}
+
+\section{Теоретичні відомості}
+
+\textbf{Гармонічний сигнал і фазовий зсув.} В усталеному синусоїдальному режимі напруга й струм
+у лінійному колі мають однакову частоту, але різні амплітуди й фази:
+\begin{equation}
+  u(t) = U_m \sin\omega t, \qquad i(t) = I_m \sin(\omega t - \varphi), \qquad
+  \omega = 2\pi f = \frac{2\pi}{T_\text{пер}}. \label{eq:harm}
+\end{equation}
+На двоканальному осцилографі фазовий зсув знаходять за часовим зміщенням $\Delta t$ між
+однаковими точками двох синусоїд. У цій роботі $\delta$ — фаза виходу відносно входу,
+$\Delta t = t_\text{CH2} - t_\text{CH1}$, тому
+\begin{equation}
+  \delta = -\ang{360} \cdot f\,\Delta t . \label{eq:phase}
+\end{equation}
+Якщо вихід запізнюється ($\Delta t > 0$), то $\delta < 0$; якщо випереджає — $\delta > 0$.
+
+\textbf{Реактивні опори.} Для резистора $u_R = Ri$: струм і напруга синфазні. Для конденсатора
+$i_C = C\,\mathrm{d}u_C/\mathrm{d}t$: струм випереджає напругу на \ang{90}. Для котушки
+$u_L = L\,\mathrm{d}i_L/\mathrm{d}t$: напруга випереджає струм на \ang{90}. Відношення амплітуд
+задають реактивні опори
+\begin{equation}
+  X_C = \frac{1}{\omega C} = \frac{1}{2\pi f C}, \qquad X_L = \omega L = 2\pi f L . \label{eq:reactance}
+\end{equation}
+$X_C$ спадає з частотою (на постійному струмі конденсатор — розрив, на високих частотах —
+майже коротке замикання), $X_L$ зростає з частотою. На відміну від $R$, реактивні опори
+пов'язані не з втратами, а з накопиченням і поверненням енергії поля: середня потужність
+$P = U_\text{rms}I_\text{rms}\cos\varphi$ на ідеальних $L$ і $C$ дорівнює нулю, бо $|\varphi| = \ang{90}$.
+
+\textbf{Імпеданс.} У послідовному RLC-колі напруга $IR$ співнапрямлена зі струмом, а $IX_L$ та
+$IX_C$ протилежні одна одній і перпендикулярні до $IR$ (векторна діаграма). За теоремою Піфагора
+\begin{equation}
+  Z = \frac{U_m}{I_m} = \sqrt{R^2 + (X_L - X_C)^2}, \qquad
+  \tan\varphi = \frac{X_L - X_C}{R}. \label{eq:impedance}
+\end{equation}
+Отже, повний опір $Z$ не є простою сумою $R$, $X_L$ і $X_C$: складові додаються з урахуванням фаз.
+
+\textbf{Коефіцієнт передавання.} Фільтр — це подільник напруги, одне з плечей якого реактивне.
+Його характеризують амплітудним коефіцієнтом передавання та його значенням у децибелах:
+\begin{equation}
+  G(f) = \frac{V_\text{out,pp}}{V_\text{in,pp}}, \qquad G_\text{dB} = 20\lg G . \label{eq:gain}
+\end{equation}
+$G = 1$ відповідає \SI{0}{\deci\bel}; $G = 1/\sqrt2 \approx 0.707$ — \SI{-3.01}{\deci\bel}
+(потужність удвічі менша); $G = 0.1$ — \SI{-20}{\deci\bel}.
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.32\linewidth}\centering
+    \begin{circuitikz}[scale=0.8, transform shape]
+      \draw (0,2) node[ocirc, label=left:$V_\text{in}$]{} to[R, l=$R$] (2.5,2)
+            -- (3.5,2) node[ocirc, label=right:$V_\text{out}$]{};
+      \draw (2.5,2) to[C, l_=$C$, *-*] (2.5,0);
+      \draw (0,0) node[ocirc]{} -- (3.5,0) node[ocirc]{};
+      \draw (2.5,0) node[ground]{};
+    \end{circuitikz}\\[2pt]
+    \small а) ФНЧ
+  \end{minipage}\hfill
+  \begin{minipage}{0.32\linewidth}\centering
+    \begin{circuitikz}[scale=0.8, transform shape]
+      \draw (0,2) node[ocirc, label=left:$V_\text{in}$]{} to[C, l=$C$] (2.5,2)
+            -- (3.5,2) node[ocirc, label=right:$V_\text{out}$]{};
+      \draw (2.5,2) to[R, l_=$R$, *-*] (2.5,0);
+      \draw (0,0) node[ocirc]{} -- (3.5,0) node[ocirc]{};
+      \draw (2.5,0) node[ground]{};
+    \end{circuitikz}\\[2pt]
+    \small б) ФВЧ
+  \end{minipage}\hfill
+  \begin{minipage}{0.34\linewidth}\centering
+    \begin{circuitikz}[scale=0.8, transform shape]
+      \draw (0,2) node[ocirc, label=left:$V_\text{in}$]{} to[R, l=$R_2$] (2,2)
+            -- (4.2,2) node[ocirc, label=right:$V_\text{out}$]{};
+      \draw (2,2) to[L, l_=$L$, *-] (2,1) to[R, l_=$R_L$, -*] (2,0);
+      \draw (3.4,2) to[C, l=$C$, *-*] (3.4,0);
+      \draw (0,0) node[ocirc]{} -- (4.2,0) node[ocirc]{};
+      \draw (3.4,0) node[ground]{};
+    \end{circuitikz}\\[2pt]
+    \small в) смуговий $R$–$(L\parallel C)$
+  \end{minipage}
+  \caption{Досліджувані фільтри. $R_L$ — активний опір обмотки реальної котушки}
+  \label{fig:schemes}
+\end{figure}
+
+\textbf{RC-фільтр низьких частот} (рис.~\ref{fig:schemes}а). Вихід знімають з конденсатора.
+Напруги на $R$ і $C$ зсунуті на \ang{90}, тому $U_\text{in}^2 = (IR)^2 + (IX_C)^2$, а $U_\text{out} = IX_C$:
+\begin{equation}
+  G_\text{НЧ} = \frac{X_C}{\sqrt{R^2 + X_C^2}} = \frac{1}{\sqrt{1 + (\omega RC)^2}}, \qquad
+  \delta_\text{НЧ} = -\arctan(\omega RC). \label{eq:lp}
+\end{equation}
+За $f \to 0$: $G \to 1$, $\delta \to 0$; за $f \to \infty$: $G \to 0$, $\delta \to -\ang{90}$.
+
+\textbf{RC-фільтр високих частот} (рис.~\ref{fig:schemes}б). Ті самі $R$ і $C$ переставлено, вихід
+знімають з резистора, $U_\text{out} = IR$:
+\begin{equation}
+  G_\text{ВЧ} = \frac{R}{\sqrt{R^2 + X_C^2}} = \frac{\omega RC}{\sqrt{1 + (\omega RC)^2}}, \qquad
+  \delta_\text{ВЧ} = +\arctan\frac{1}{\omega RC}. \label{eq:hp}
+\end{equation}
+
+\textbf{Частота зрізу і діаграми Боде.} Частоту зрізу визначають за рівнем
+$G(f_c) = G_\text{max}/\sqrt2$ (\SI{-3}{\deci\bel}). Підстановка $\omega RC = 1$ в \eqref{eq:lp}
+і \eqref{eq:hp} дає $G = 1/\sqrt2$ для обох фільтрів, причому $\delta_\text{НЧ} = -\ang{45}$,
+$\delta_\text{ВЧ} = +\ang{45}$:
+\begin{equation}
+  \omega_c = \frac{1}{RC}, \qquad f_c = \frac{1}{2\pi RC}. \label{eq:fc}
+\end{equation}
+Діаграма Боде — це залежності $G_\text{dB}$ і $\delta$ від частоти в логарифмічному масштабі.
+Далеко від зрізу ($f \gg f_c$ для ФНЧ, $f \ll f_c$ для ФВЧ) $G \propto f^{\mp1}$, тобто нахил
+АЧХ прямує до $\mp\SI{20}{\deci\bel}$ на декаду.
+
+\textbf{Стала часу.} Для прямокутного вхідного сигналу ФНЧ описується рівнянням
+$RC\,\dot u_C + u_C = u_\text{in}(t)$. Розряджання від $U_0$ і заряджання до $U_0$:
+\begin{equation}
+  u_C(t) = U_0\,e^{-t/\tau}, \qquad u_C(t) = U_0\bigl(1 - e^{-t/\tau}\bigr), \qquad \tau = RC. \label{eq:tau}
+\end{equation}
+За час $\tau$ напруга спадає до $U_0/e \approx 0.368\,U_0$ або зростає до $0.632\,U_0$.
+Порівнявши з \eqref{eq:fc}, отримуємо незалежну перевірку частоти зрізу: $f_{c,\tau} = 1/(2\pi\tau)$.
+
+\textbf{Смуговий фільтр і резонанс} (рис.~\ref{fig:schemes}в). На низьких частотах вихід шунтує
+котушка ($X_L \to 0$), на високих — конденсатор ($X_C \to 0$). На частоті, де $X_L = X_C$, реактивні
+струми гілок $L$ і $C$ рівні за амплітудою і протилежні за фазою, опір контуру $L\parallel C$
+максимальний, і $V_\text{out}$ досягає максимуму:
+\begin{equation}
+  f_0 = \frac{1}{2\pi\sqrt{LC}}, \qquad
+  G_\text{смуг} = \frac{\omega L}{\sqrt{\bigl[R(1-\omega^2LC)\bigr]^2 + (\omega L)^2}} . \label{eq:bp}
+\end{equation}
+Для ідеальних елементів $G(f_0) = 1$, а фаза виходу в резонансі дорівнює нулю. Граничні частоти
+$f_{c,\pm}$ визначають за рівнем $G_\text{max}/\sqrt2$; ширина смуги та добротність:
+\begin{equation}
+  \Delta f = f_{c,+} - f_{c,-}, \qquad Q = \frac{f_0}{\Delta f}; \qquad
+  \Delta f_\text{ідеал} = \frac{1}{2\pi RC}, \quad Q_\text{ідеал} = R\sqrt{\frac{C}{L}} . \label{eq:q}
+\end{equation}
+
+\textbf{Урахування втрат у котушці.} Реальна котушка — це $L$ з послідовним опором обмотки $R_L$.
+Сумуючи провідності гілок $j\omega C$ і $1/(R_L + j\omega L)$, для всього фільтра отримуємо
+\begin{equation}
+  G = \left[\left(1 + \frac{R R_L}{R_L^2 + \omega^2L^2}\right)^{\!2}
+      + R^2\left(\omega C - \frac{\omega L}{R_L^2 + \omega^2L^2}\right)^{\!2}\right]^{-1/2} . \label{eq:bp-rl}
+\end{equation}
+Поблизу резонансу, коли $\omega_0 L \gg R_L$, втрати еквівалентні опору $R_p = L/(CR_L)$,
+увімкненому паралельно до контуру. Тоді $R$ і $R_p$ утворюють подільник, і
+\begin{equation}
+  G_\text{max} \approx \frac{R_p}{R + R_p}, \qquad Q \approx (R\parallel R_p)\sqrt{\frac{C}{L}} . \label{eq:rp}
+\end{equation}
+Отже, втрати в котушці знижують максимум передавання і розширюють смугу.
+
+\textbf{Вплив джерела.} Генератор має вихідний опір $R_o$, тому напруга на вході кола залежить від
+його вхідного опору, а отже й від частоти. Через це $V_\text{in}$ вимірювали осцилографом у кожній
+точці, а не брали з налаштувань генератора.
+
+\section{Хід роботи та результати вимірювань}
+Перед вимірюваннями мультиметром визначили фактичні значення $R_1$, $R_2$, $C$ і $R_L$
+(табл.~\ref{tab:params}) та розрахували очікувані характеристики:
+\begin{gather*}
+  \tau_\text{теор} = R_1 C = \SI{97.7}{\micro\second}, \qquad
+  f_{c,\text{теор}} = \frac{1}{2\pi R_1 C} = \SI{1629}{\hertz}, \qquad
+  f_{0,\text{теор}} = \frac{1}{2\pi\sqrt{LC}} = \SI{2345}{\hertz}, \\
+  \Delta f_\text{ідеал} = \frac{1}{2\pi R_2 C} = \SI{359}{\hertz}, \qquad
+  Q_\text{ідеал} = R_2\sqrt{C/L} = \num{6.53}.
+\end{gather*}
+
+\subsection{Дослід 1А. RC-фільтр низьких частот}
+\begin{enumerate}
+  \item Зібрали коло за рис.~\ref{fig:schemes}а ($R_1$ послідовно, $C$ на виході до GND); CH1 —
+        на вході кола, CH2 — на конденсаторі.
+  \item Подавали синусоїдальний сигнал розмахом $V_\text{in,pp} \approx \SI{200}{\milli\volt}$ і
+        змінювали частоту від \SI{496}{\hertz} до \SI{19.85}{\kilo\hertz}, згущуючи точки поблизу
+        $f_{c,\text{теор}}$.
+  \item На кожній частоті записували $V_\text{in,pp}$, $V_\text{out,pp}$ і часовий зсув $\Delta t$
+        між вихідною та вхідною синусоїдами.
+\end{enumerate}
+Точку № 3 записано за більшої амплітуди ($V_\text{in,pp} \approx \SI{2}{\volt}$). Для лінійного кола $G$
+від амплітуди не залежить, і точка лягає на загальну криву.
+
+\begin{table}[H]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}rrrrcccrrr@{}}
+    \toprule
+    № & $f$, Гц & $V_\text{in,pp}$, мВ & $V_\text{out,pp}$, мВ & $G$ & $G_\text{dB}$, дБ & $G_\text{теор}$
+      & $\Delta t$, мкс & $\delta$, ° & $\delta_\text{теор}$, ° \\
+    \midrule
+    1 & 496 & \num{209.37} & \num{204.68} & \num{0.978} & \num{-0.20} & \num{0.957} & \num{85.69} & \num{-15.3} & \num{-16.9} \\
+    2 & 794 & \num{203.12} & \num{185.93} & \num{0.915} & \num{-0.77} & \num{0.899} & \num{85.71} & \num{-24.5} & \num{-26.0} \\
+    3 & 993 & \num{2020} & \num{1750} & \num{0.866} & \num{-1.25} & \num{0.854} & — & — & \num{-31.4} \\
+    4 & 1190 & \num{196.87} & \num{162.50} & \num{0.825} & \num{-1.67} & \num{0.807} & \num{75.16} & \num{-32.2} & \num{-36.1} \\
+    5 & 1390 & \num{196.87} & \num{151.56} & \num{0.770} & \num{-2.27} & \num{0.761} & \num{74.14} & \num{-37.1} & \num{-40.5} \\
+    6 & 1570 & \num{193.75} & \num{140.62} & \num{0.726} & \num{-2.78} & \num{0.720} & \num{71.48} & \num{-40.4} & \num{-43.9} \\
+    7 & 1780 & \num{190.62} & \num{131.25} & \num{0.689} & \num{-3.24} & \num{0.675} & \num{68.20} & \num{-43.7} & \num{-47.5} \\
+    8 & 1980 & \num{190.62} & \num{123.43} & \num{0.648} & \num{-3.77} & \num{0.635} & \num{64.67} & \num{-46.1} & \num{-50.6} \\
+    9 & 2480 & \num{190.62} & \num{104.68} & \num{0.549} & \num{-5.21} & \num{0.549} & \num{58.02} & \num{-51.8} & \num{-56.7} \\
+    10 & 2980 & \num{184.37} & \num{92.18} & \num{0.500} & \num{-6.02} & \num{0.480} & \num{52.85} & \num{-56.7} & \num{-61.3} \\
+    11 & 4960 & \num{181.25} & \num{59.37} & \num{0.328} & \num{-9.69} & \num{0.312} & \num{39.09} & \num{-69.8} & \num{-71.8} \\
+    12 & 9930 & \num{181.25} & \num{31.25} & \num{0.172} & \num{-15.27} & \num{0.162} & \num{21.51} & \num{-76.9} & \num{-80.7} \\
+    13 & 19850 & \num{181.25} & \num{17.18} & \num{0.095} & \num{-20.47} & \num{0.082} & — & — & \num{-85.3} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Частотна характеристика ФНЧ. $R_1 = \SI{997}{\ohm}$, $C = \SI{98}{\nano\farad}$,
+           $f_{c,\text{теор}} = \SI{1629}{\hertz}$. $G_\text{теор}$ і $\delta_\text{теор}$ — за \eqref{eq:lp},
+           $\delta$ — за \eqref{eq:phase}}
+  \label{tab:lp}
+\end{table}
+
+\subsection{Дослід 1Б. Стала часу RC-кола за осцилограмою}
+\begin{enumerate}
+  \item Не змінюючи кола ФНЧ, переключили генератор на прямокутний сигнал зі зміщенням, щоб
+        напруга змінювалася між нулем і додатним рівнем.
+  \item Обрали частоту, за якої конденсатор майже повністю заряджається і розряджається за півперіод.
+  \item Курсорами виміряли час від фронту вхідного сигналу до моменту, коли $u_C$ досягає
+        $0.368\,U_0$ (розряджання) або $0.632\,U_0$ (заряджання). Вимірювання виконали на двох
+        спадах і двох наростаннях.
+\end{enumerate}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{@{}clc@{}}
+    \toprule
+    № & Фронт & $\tau$, мкс \\
+    \midrule
+    1 & спад (розряджання до $0.368\,U_0$) & \num{108} \\
+    2 & спад (розряджання до $0.368\,U_0$) & \num{104} \\
+    3 & наростання (заряджання до $0.632\,U_0$) & \num{100} \\
+    4 & наростання (заряджання до $0.632\,U_0$) & \num{107} \\
+    \midrule
+    \multicolumn{2}{@{}l}{Середнє $\tau_\text{експ}$} & \num{104.75} \\
+    \multicolumn{2}{@{}l}{Стандартне відхилення $s_\tau$} & \num{3.6} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Стала часу RC-кола. $\tau_\text{теор} = R_1C = \SI{97.7}{\micro\second}$}
+  \label{tab:tau}
+\end{table}
+
+\subsection{Дослід 1В. RC-фільтр високих частот}
+\begin{enumerate}
+  \item Перебудували коло за рис.~\ref{fig:schemes}б: $C$ послідовно між входом і виходом, $R_1$ — від
+        виходу до GND. Щупи й спосіб вимірювання не змінювали.
+  \item Змінювали частоту від \SI{52}{\hertz} до \SI{49.7}{\kilo\hertz}, тобто приблизно від $0.03 f_c$ до $30 f_c$,
+        записуючи $V_\text{in,pp}$, $V_\text{out,pp}$ і $\Delta t$.
+\end{enumerate}
+Точку № 6 записано за $V_\text{in,pp} \approx \SI{2}{\volt}$.
+
+\begin{table}[H]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}rrrrcccrrr@{}}
+    \toprule
+    № & $f$, Гц & $V_\text{in,pp}$, мВ & $V_\text{out,pp}$, мВ & $G$ & $G_\text{dB}$, дБ & $G_\text{теор}$
+      & $\Delta t$, мкс & $\delta$, ° & $\delta_\text{теор}$, ° \\
+    \midrule
+    1 & 52 & \num{215.62} & \num{7.50} & \num{0.035} & \num{-29.17} & \num{0.032} & \num{-4626} & \num{86.6} & \num{88.2} \\
+    2 & 99 & \num{215.62} & \num{13.75} & \num{0.064} & \num{-23.91} & \num{0.061} & \num{-2391} & \num{85.2} & \num{86.5} \\
+    3 & 198 & \num{218.75} & \num{26.87} & \num{0.123} & \num{-18.21} & \num{0.121} & \num{-1181} & \num{84.2} & \num{83.1} \\
+    4 & 496 & \num{214.06} & \num{63.12} & \num{0.295} & \num{-10.61} & \num{0.291} & \num{-403.79} & \num{72.1} & \num{73.1} \\
+    5 & 795 & \num{203.12} & \num{90.62} & \num{0.446} & \num{-7.01} & \num{0.439} & \num{-221.17} & \num{63.3} & \num{64.0} \\
+    6 & 991 & \num{2070} & \num{1100} & \num{0.531} & \num{-5.49} & \num{0.520} & \num{-161.73} & \num{57.7} & \num{58.7} \\
+    7 & 1190 & \num{203.12} & \num{120.31} & \num{0.592} & \num{-4.55} & \num{0.590} & \num{-126.05} & \num{54.0} & \num{53.9} \\
+    8 & 1390 & \num{196.87} & \num{128.12} & \num{0.651} & \num{-3.73} & \num{0.649} & \num{-99.72} & \num{49.9} & \num{49.5} \\
+    9 & 1570 & \num{196.87} & \num{135.93} & \num{0.690} & \num{-3.22} & \num{0.694} & \num{-81.56} & \num{46.1} & \num{46.1} \\
+    10 & 1780 & \num{193.75} & \num{143.75} & \num{0.742} & \num{-2.59} & \num{0.738} & \num{-67.26} & \num{43.1} & \num{42.5} \\
+    11 & 1990 & \num{193.75} & \num{150.00} & \num{0.774} & \num{-2.22} & \num{0.774} & \num{-55.97} & \num{40.1} & \num{39.3} \\
+    12 & 2480 & \num{190.62} & \num{159.37} & \num{0.836} & \num{-1.56} & \num{0.836} & \num{-38.53} & \num{34.4} & \num{33.3} \\
+    13 & 2980 & \num{190.62} & \num{165.62} & \num{0.869} & \num{-1.22} & \num{0.877} & \num{-28.06} & \num{30.1} & \num{28.7} \\
+    14 & 4960 & \num{184.37} & \num{178.12} & \num{0.966} & \num{-0.30} & \num{0.950} & \num{-10.75} & \num{19.2} & \num{18.2} \\
+    15 & 9930 & \num{184.37} & \num{184.37} & \num{1.000} & \num{0.00} & \num{0.987} & \num{-2.99} & \num{10.7} & \num{9.3} \\
+    16 & 19850 & \num{187.50} & \num{185.93} & \num{0.992} & \num{-0.07} & \num{0.997} & \num{-0.80} & \num{5.7} & \num{4.7} \\
+    17 & 49700 & \num{189.06} & \num{187.50} & \num{0.992} & \num{-0.07} & \num{0.999} & \num{-0.067} & \num{1.2} & \num{1.9} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Частотна характеристика ФВЧ. $R_1 = \SI{997}{\ohm}$, $C = \SI{98}{\nano\farad}$,
+           $f_{c,\text{теор}} = \SI{1629}{\hertz}$. $G_\text{теор}$ і $\delta_\text{теор}$ — за \eqref{eq:hp}}
+  \label{tab:hp}
+\end{table}
+
+\subsection{Дослід 2. Паралельний смуговий RLC-фільтр}
+\begin{enumerate}
+  \item Зібрали коло за рис.~\ref{fig:schemes}в: $R_2$ послідовно між генератором і вихідним вузлом,
+        від вузла до GND — паралельно котушка $L$ і конденсатор $C$. CH1 — на вході, CH2 — на виході.
+  \item Подавали синусоїду розмахом $\approx\SI{200}{\milli\volt}$ і змінювали частоту від
+        \SI{198}{\hertz} до \SI{19.86}{\kilo\hertz}; в околі $f_{0,\text{теор}}$ крок зменшили
+        до \SIrange{30}{100}{\hertz}.
+  \item На кожній частоті записували $V_\text{in,pp}$ і $V_\text{out,pp}$; фазовий зсув у цьому
+        досліді не вимірювали.
+\end{enumerate}
+
+\begin{table}[H]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}rrrrccccr@{}}
+    \toprule
+    № & $f$, Гц & $V_\text{in,pp}$, мВ & $V_\text{out,pp}$, мВ & $G$ & $G_\text{dB}$, дБ
+      & $G_\text{ідеал}$ & $G_{R_L}$ & $\delta_{R_L}$, ° \\
+    \midrule
+    1 & 198 & \num{218.75} & \num{5.31} & \num{0.024} & \num{-32.30} & \num{0.013} & \num{0.023} & \num{33.3} \\
+    2 & 496 & \num{212.50} & \num{8.43} & \num{0.040} & \num{-28.03} & \num{0.034} & \num{0.038} & \num{56.5} \\
+    3 & 993 & \num{206.25} & \num{16.87} & \num{0.082} & \num{-21.75} & \num{0.079} & \num{0.080} & \num{66.0} \\
+    4 & 1490 & \num{201.56} & \num{32.18} & \num{0.160} & \num{-15.94} & \num{0.161} & \num{0.155} & \num{63.2} \\
+    5 & 1780 & \num{201.56} & \num{49.06} & \num{0.243} & \num{-12.27} & \num{0.265} & \num{0.241} & \num{55.6} \\
+    6 & 1980 & \num{200.00} & \num{68.75} & \num{0.344} & \num{-9.28} & \num{0.411} & \num{0.340} & \num{44.5} \\
+    7 & 2080 & \num{200.00} & \num{81.87} & \num{0.409} & \num{-7.76} & \num{0.537} & \num{0.407} & \num{35.7} \\
+    8 & 2130 & \num{201.56} & \num{88.12} & \num{0.437} & \num{-7.19} & \num{0.622} & \num{0.444} & \num{30.1} \\
+    9 & 2180 & \num{200.00} & \num{95.00} & \num{0.475} & \num{-6.47} & \num{0.724} & \num{0.480} & \num{23.6} \\
+    10 & 2230 & \num{200.00} & \num{100.62} & \num{0.503} & \num{-5.97} & \num{0.836} & \num{0.514} & \num{16.3} \\
+    11 & 2260 & \num{200.00} & \num{102.50} & \num{0.512} & \num{-5.81} & \num{0.901} & \num{0.531} & \num{11.5} \\
+    12 & 2310 & \num{200.00} & \num{106.25} & \num{0.531} & \num{-5.49} & \num{0.981} & \num{0.552} & \num{3.0} \\
+    13 & 2360 & \num{200.00} & \num{106.25} & \num{0.531} & \num{-5.49} & \num{0.997} & \num{0.560} & \num{-5.7} \\
+    14 & 2410 & \num{200.00} & \num{105.00} & \num{0.525} & \num{-5.60} & \num{0.942} & \num{0.555} & \num{-14.3} \\
+    15 & 2480 & \num{200.00} & \num{101.25} & \num{0.506} & \num{-5.91} & \num{0.807} & \num{0.530} & \num{-25.5} \\
+    16 & 2580 & \num{200.00} & \num{91.87} & \num{0.459} & \num{-6.76} & \num{0.625} & \num{0.473} & \num{-38.6} \\
+    17 & 2680 & \num{200.00} & \num{81.87} & \num{0.409} & \num{-7.76} & \num{0.497} & \num{0.413} & \num{-48.5} \\
+    18 & 2780 & \num{198.43} & \num{72.50} & \num{0.365} & \num{-8.75} & \num{0.409} & \num{0.361} & \num{-55.7} \\
+    19 & 2980 & \num{198.43} & \num{58.12} & \num{0.293} & \num{-10.67} & \num{0.302} & \num{0.283} & \num{-65.1} \\
+    20 & 3470 & \num{198.43} & \num{38.12} & \num{0.192} & \num{-14.33} & \num{0.187} & \num{0.183} & \num{-75.5} \\
+    21 & 4960 & \num{196.87} & \num{19.37} & \num{0.098} & \num{-20.14} & \num{0.093} & \num{0.093} & \num{-83.7} \\
+    22 & 9930 & \num{195.31} & \num{8.12} & \num{0.042} & \num{-27.62} & \num{0.038} & \num{0.038} & \num{-87.7} \\
+    23 & 19860 & \num{196.87} & \num{4.37} & \num{0.022} & \num{-33.07} & \num{0.018} & \num{0.018} & \num{-88.9} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Частотна характеристика смугового RLC-фільтра. $R_2 = \SI{4520}{\ohm}$, $C = \SI{98}{\nano\farad}$,
+           $L = \SI{47}{\milli\henry}$, $R_L = \SI{84.7}{\ohm}$. $G_\text{ідеал}$ — за \eqref{eq:bp};
+           $G_{R_L}$ і $\delta_{R_L}$ — модель з опором обмотки \eqref{eq:bp-rl}}
+  \label{tab:bp}
+\end{table}
+
+\section{Обробка результатів}
+
+\subsection{Частоти зрізу RC-фільтрів}
+Коефіцієнт передавання в смузі пропускання обох RC-фільтрів прийнято $G_\text{max} = 1$
+(на краях діапазону виміряно $G = \numrange{0.978}{1.000}$), тож поріг \SI{-3}{\deci\bel} — це $G = 1/\sqrt2 = \num{0.707}$.
+Частоту зрізу знайдено лінійною інтерполяцією в координатах $(\lg f,\ G)$ між двома сусідніми
+точками $(f_1, G_1)$ і $(f_2, G_2)$ по різні боки порогу:
+\begin{equation}
+  \lg f_c = \lg f_1 + \bigl(\num{0.707} - G_1\bigr)\,\frac{\lg f_2 - \lg f_1}{G_2 - G_1} . \label{eq:interp}
+\end{equation}
+\begin{itemize}
+  \item ФНЧ, точки № 6 і 7 табл.~\ref{tab:lp} ($G = \num{0.726}$ і \num{0.689}):
+        $f_{c,\text{НЧ}} = \SI{1672}{\hertz}$;
+  \item ФВЧ, точки № 9 і 10 табл.~\ref{tab:hp} ($G = \num{0.690}$ і \num{0.742}):
+        $f_{c,\text{ВЧ}} = \SI{1635}{\hertz}$.
+\end{itemize}
+
+\textbf{Нахил АЧХ.} Між \SI{4960}{\hertz} і \SI{19850}{\hertz} нахил АЧХ ФНЧ становить
+$-17.9$~дБ/дек. Модель \eqref{eq:lp} для тих самих частот дає $-19.3$~дБ/дек: при
+$f/f_c = 3\ldots12$ асимптота $-20$~дБ/дек ще не досягнута. Для ФВЧ між \SI{52}{\hertz} і
+\SI{496}{\hertz} нахил $+19.0$~дБ/дек при модельних $+19.6$~дБ/дек.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[labplot, height=7cm,
+      xmode=log, xlabel={$f$, Гц}, ylabel={$G_\text{dB}$, дБ},
+      xmin=40, xmax=60000, ymin=-32, ymax=2,
+    ]
+      \addplot[color=series1, thick, domain=1.6:4.78, samples=200]
+        ({10^x}, {-10*log10(1+(2*pi*10^x*\Rone*\Ccap)^2)});
+      \addlegendentry{ФНЧ, модель \eqref{eq:lp}}
+      \addplot[color=series1, only marks, mark=*, mark size=1.8pt] coordinates {
+        (496,-0.20) (794,-0.77) (993,-1.25) (1190,-1.67) (1390,-2.27) (1570,-2.78) (1780,-3.24)
+        (1980,-3.77) (2480,-5.21) (2980,-6.02) (4960,-9.69) (9930,-15.27) (19850,-20.47)};
+      \addlegendentry{ФНЧ, експеримент}
+      \addplot[color=series2, thick, dashed, domain=1.6:4.78, samples=200]
+        ({10^x}, {20*log10(2*pi*10^x*\Rone*\Ccap) - 10*log10(1+(2*pi*10^x*\Rone*\Ccap)^2)});
+      \addlegendentry{ФВЧ, модель \eqref{eq:hp}}
+      \addplot[color=series2, only marks, mark=square*, mark size=1.8pt] coordinates {
+        (52,-29.17) (99,-23.91) (198,-18.21) (496,-10.61) (795,-7.01) (991,-5.49) (1190,-4.55)
+        (1390,-3.73) (1570,-3.22) (1780,-2.59) (1990,-2.22) (2480,-1.56) (2980,-1.22) (4960,-0.30)
+        (9930,0.00) (19850,-0.07) (49700,-0.07)};
+      \addlegendentry{ФВЧ, експеримент}
+      \addplot[gray, dotted, thick, forget plot] coordinates {(40,-3.01) (60000,-3.01)};
+      \addplot[gray, dotted, thick, forget plot] coordinates {(1629,-32) (1629,2)};
+      \node[font=\scriptsize, gray, anchor=north west] at (axis cs:45,-3.01) {$-3$~дБ};
+      \node[font=\scriptsize, gray, anchor=south west, rotate=90] at (axis cs:1629,-31) {$f_{c,\text{теор}}$};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Амплітудні діаграми Боде ФНЧ і ФВЧ: модельні криві з фактичними $R_1$, $C$ та
+           експериментальні точки}
+  \label{fig:bode-amp}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[labplot, height=7cm,
+      xmode=log, xlabel={$f$, Гц}, ylabel={$\delta$, °},
+      xmin=40, xmax=60000, ymin=-95, ymax=95, ytick={-90,-45,0,45,90},
+    ]
+      \addplot[color=series1, thick, domain=1.6:4.78, samples=200]
+        ({10^x}, {-atan(2*pi*10^x*\Rone*\Ccap)});
+      \addlegendentry{ФНЧ, модель}
+      \addplot[color=series1, only marks, mark=*, mark size=1.8pt] coordinates {
+        (496,-15.3) (794,-24.5) (1190,-32.2) (1390,-37.1) (1570,-40.4) (1780,-43.7) (1980,-46.1)
+        (2480,-51.8) (2980,-56.7) (4960,-69.8) (9930,-76.9)};
+      \addlegendentry{ФНЧ, експеримент}
+      \addplot[color=series2, thick, dashed, domain=1.6:4.78, samples=200]
+        ({10^x}, {atan(1/(2*pi*10^x*\Rone*\Ccap))});
+      \addlegendentry{ФВЧ, модель}
+      \addplot[color=series2, only marks, mark=square*, mark size=1.8pt] coordinates {
+        (52,86.6) (99,85.2) (198,84.2) (496,72.1) (795,63.3) (991,57.7) (1190,54.0) (1390,49.9)
+        (1570,46.1) (1780,43.1) (1990,40.1) (2480,34.4) (2980,30.1) (4960,19.2) (9930,10.7)
+        (19850,5.7) (49700,1.2)};
+      \addlegendentry{ФВЧ, експеримент}
+      \addplot[gray, dotted, thick, forget plot] coordinates {(1629,-95) (1629,95)};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Фазові діаграми Боде ФНЧ і ФВЧ: фаза виходу відносно входу}
+  \label{fig:bode-phase}
+\end{figure}
+
+\textbf{Фаза.} Для ФВЧ виміряна фаза відхиляється від \eqref{eq:hp} не більше ніж на \ang{1.6},
+а рівень $+\ang{45}$ досягається на $f \approx \SI{1640}{\hertz}$, що узгоджується з $f_c$.
+Для ФНЧ тенденція правильна (від \ang{-15} до \ang{-77}), але всі значення $|\delta|$ на
+\ang{1.5}–\ang{5} менші за модельні, і рівень $-\ang{45}$ досягається лише на $f \approx \SI{1890}{\hertz}$.
+Амплітудні дані ФНЧ при цьому збігаються з моделлю, тож причина — у відліку $\Delta t$:
+виміряні зсуви на \SIrange{1}{9}{\micro\second} менші за модельні. Ймовірно, курсори ставили на
+пологих ділянках синусоїд, де момент проходження визначається неточно. Тому частоту зрізу
+ФНЧ визначено за амплітудним критерієм.
+
+\subsection{Стала часу}
+Середнє чотирьох вимірювань (табл.~\ref{tab:tau}) $\tau_\text{експ} = \SI{104.75}{\micro\second}$,
+$s_\tau = \SI{3.6}{\micro\second}$. Довірчий інтервал середнього ($P = 0.95$, $n = 4$, $t_{0.95;\,3} = 3.18$):
+\begin{equation*}
+  \Delta\tau = t_{0.95;\,3}\,\frac{s_\tau}{\sqrt n} = \SI{5.7}{\micro\second}, \qquad
+  \tau_\text{експ} = \SI{104.8 \pm 5.7}{\micro\second}, \qquad
+  f_{c,\tau} = \frac{1}{2\pi\tau_\text{експ}} = \SI{1519 \pm 83}{\hertz}.
+\end{equation*}
+$\tau_\text{експ}$ на \SI{7.2}{\percent} більша за $R_1C = \SI{97.7}{\micro\second}$, і $\tau_\text{теор}$ лежить
+трохи нижче довірчого інтервалу $[\num{99.0};\ \num{110.5}]$~мкс. Частотні вимірювання підтверджують
+добуток $R_1C$ з точністю \SIrange{0.4}{2.6}{\percent}, тож причина не в номіналах. Під час перехідного
+процесу конденсатор заряджається й розряджається через $R_1$ і вихідний опір генератора $R_o$,
+тому $\tau = (R_1 + R_o)C$. Звідси $R_o = \tau_\text{експ}/C - R_1 = \SI{72 \pm 58}{\ohm}$, що
+узгоджується з типовим значенням \SI{50}{\ohm}: $(R_1 + \SI{50}{\ohm})\,C = \SI{102.6}{\micro\second}$.
+Ненульовий $R_o$ видно й з табл.~\ref{tab:lp} і~\ref{tab:hp}: зі зменшенням вхідного опору кола на
+високих частотах $V_\text{in,pp}$ спадає приблизно від 210 до \SI{181}{\milli\volt}. На $G$ це
+не впливає, бо $V_\text{in}$ вимірювали безпосередньо на вході кола.
+
+\subsection{Смуговий фільтр}
+\textbf{Резонансна частота і максимум.} Найбільший коефіцієнт передавання
+$G_\text{max} = \num{0.531}$ виміряно на двох частотах, \SI{2310}{\hertz} і \SI{2360}{\hertz}.
+Їх середнє — $f_{0,\text{експ}} = \SI{2335 \pm 25}{\hertz}$, на \SI{0.4}{\percent} нижче за
+$f_{0,\text{теор}} = \SI{2345}{\hertz}$. Індуктивність котушки не вимірювали, але з
+$f_{0,\text{експ}}$ і виміряної $C$ отримуємо
+$L_\text{еф} = 1/\bigl[(2\pi f_0)^2 C\bigr] = \SI{47.4 \pm 1.0}{\milli\henry}$, що збігається з маркуванням.
+У моделі \eqref{eq:bp-rl} максимум $G$ припадає на \SI{2366}{\hertz}, а нульова фаза — на \SI{2327}{\hertz}:
+з урахуванням втрат критерії максимуму амплітуди і збігу фаз розходяться приблизно на \SI{40}{\hertz}.
+Виміряна $f_0$ лежить між ними.
+
+\textbf{Смуга і добротність.} Поріг $G_\text{max}/\sqrt2 = \num{0.376}$. Інтерполяцією \eqref{eq:interp}
+між точками № 6–7 і № 17–18 табл.~\ref{tab:bp}:
+\begin{equation*}
+  f_{c,-} = \SI{2028}{\hertz}, \qquad f_{c,+} = \SI{2756}{\hertz}, \qquad
+  \Delta f = \SI{728 \pm 29}{\hertz}, \qquad Q = \frac{f_0}{\Delta f} = \num{3.21 \pm 0.13}.
+\end{equation*}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[labplot, height=7cm,
+      xmode=log, xlabel={$f$, Гц}, ylabel={$G$},
+      xmin=150, xmax=25000, ymin=0, ymax=1.05,
+    ]
+      \addplot[gray, thick, dashed, domain=2.18:4.4, samples=300]
+        ({10^x}, {(2*pi*10^x*\Lind)/sqrt((\Rtwo*(1-(2*pi*10^x)^2*\Lind*\Ccap))^2 + (2*pi*10^x*\Lind)^2)});
+      \addlegendentry{ідеальна модель \eqref{eq:bp}}
+      \addplot[color=series2, thick, domain=2.18:4.4, samples=300]
+        ({10^x}, {1/sqrt((1 + \Rtwo*\RL/(\RL^2 + (2*pi*10^x*\Lind)^2))^2
+          + (\Rtwo*(2*pi*10^x*\Ccap - 2*pi*10^x*\Lind/(\RL^2 + (2*pi*10^x*\Lind)^2)))^2)});
+      \addlegendentry{модель з $R_L$ \eqref{eq:bp-rl}}
+      \addplot[color=series1, only marks, mark=*, mark size=1.8pt] coordinates {
+        (198,0.0243) (496,0.0397) (993,0.0818) (1490,0.1597) (1780,0.2434) (1980,0.3438)
+        (2080,0.4094) (2130,0.4372) (2180,0.4750) (2230,0.5031) (2260,0.5125) (2310,0.5312)
+        (2360,0.5312) (2410,0.5250) (2480,0.5062) (2580,0.4594) (2680,0.4094) (2780,0.3654)
+        (2980,0.2929) (3470,0.1921) (4960,0.0984) (9930,0.0416) (19860,0.0222)};
+      \addlegendentry{експеримент}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{АЧХ смугового фільтра в широкому діапазоні частот}
+  \label{fig:bp-wide}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[labplot, height=7cm,
+      xlabel={$f$, Гц}, ylabel={$G$},
+      xmin=1700, xmax=3100, ymin=0.2, ymax=0.62,
+      scaled x ticks=false, xtick={1800,2000,...,3000}, xticklabel style={/pgf/number format/1000 sep={\,}},
+    ]
+      \addplot[color=series2, thick, domain=1700:3100, samples=200]
+        {1/sqrt((1 + \Rtwo*\RL/(\RL^2 + (2*pi*x*\Lind)^2))^2
+          + (\Rtwo*(2*pi*x*\Ccap - 2*pi*x*\Lind/(\RL^2 + (2*pi*x*\Lind)^2)))^2)};
+      \addlegendentry{модель з $R_L$}
+      \addplot[color=series1, only marks, mark=*, mark size=1.8pt] coordinates {
+        (1780,0.2434) (1980,0.3438) (2080,0.4094) (2130,0.4372) (2180,0.4750) (2230,0.5031)
+        (2260,0.5125) (2310,0.5312) (2360,0.5312) (2410,0.5250) (2480,0.5062) (2580,0.4594)
+        (2680,0.4094) (2780,0.3654) (2980,0.2929)};
+      \addlegendentry{експеримент}
+      \addplot[gray, dotted, thick, forget plot] coordinates {(1700,0.376) (3100,0.376)};
+      \addplot[gray, dotted, thick, forget plot] coordinates {(2028,0.2) (2028,0.376)};
+      \addplot[gray, dotted, thick, forget plot] coordinates {(2756,0.2) (2756,0.376)};
+      \addplot[gray, dotted, thick, forget plot] coordinates {(2335,0.2) (2335,0.531)};
+      \node[font=\scriptsize, gray, anchor=south east] at (axis cs:3090,0.376) {$G_\text{max}/\sqrt2$};
+      \node[font=\scriptsize, gray, anchor=south west] at (axis cs:2028,0.21) {$f_{c,-}$};
+      \node[font=\scriptsize, gray, anchor=south west] at (axis cs:2756,0.21) {$f_{c,+}$};
+      \node[font=\scriptsize, gray, anchor=south west] at (axis cs:2335,0.21) {$f_0$};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Резонансна крива поблизу $f_0$ (лінійна шкала) і визначення граничних частот}
+  \label{fig:bp-zoom}
+\end{figure}
+
+Ідеальна модель \eqref{eq:bp} описує лише ділянки \SIrange{0.5}{1.5}{\kilo\hertz} і вище \SI{3}{\kilo\hertz}.
+Поблизу резонансу вона дає $G_\text{max} = 1$ і смугу \SI{359}{\hertz}, тоді як виміряний $G_\text{max}$
+майже вдвічі менший, а смуга вдвічі ширша. На найнижчій частоті (\SI{198}{\hertz}) ідеальна модель
+теж занижує $G$ майже вдвічі: ідеальна котушка там — майже коротке замикання, а реальна має
+опір $R_L$, тому $G \to R_L/(R_2 + R_L) = \num{0.018}$. Модель \eqref{eq:bp-rl} з $R_L = \SI{84.7}{\ohm}$
+відтворює форму всієї кривої (рис.~\ref{fig:bp-wide}), а поблизу резонансу виміряні $G$ нижчі за
+модельні не більше ніж на \SI{6}{\percent}. За наближенням \eqref{eq:rp}:
+\begin{equation*}
+  R_p = \frac{L}{CR_L} = \SI{5.66}{\kilo\ohm}, \qquad
+  G_\text{max} \approx \frac{R_p}{R_2 + R_p} = \num{0.556}, \qquad
+  Q \approx (R_2\parallel R_p)\sqrt{C/L} = \num{3.63}.
+\end{equation*}
+Точний розрахунок за \eqref{eq:bp-rl} дає $G_\text{max} = \num{0.560}$, $\Delta f = \SI{646}{\hertz}$,
+$Q = \num{3.66}$. Виміряні значення трохи гірші: $G_\text{max}$ на \SI{5}{\percent} нижчий, смуга на
+\SI{13}{\percent} ширша. Модель збігається з експериментом, якщо взяти ефективний опір втрат
+\SIrange{95}{110}{\ohm}, тобто на \SIrange{10}{30}{\percent} більший за опір обмотки на постійному струмі.
+Такий приріст на кілогерцових частотах можуть дати втрати в осерді й скін-ефект у проводі, а також
+навантаження контуру входом осцилографа.
+
+\subsection{Похибки}
+Показання розмаху на осцилографі змінюються кроком $\approx\SI{3.1}{\milli\volt}$. Похибку кожного
+відліку взято як половину кроку, $\Delta V = \SI{1.6}{\milli\volt}$. Тоді
+$\Delta G/G = \sqrt{(\Delta V/V_\text{out})^2 + (\Delta V/V_\text{in})^2}$: біля частоти зрізу це
+$\approx\SI{1.4}{\percent}$, а на дальніх ділянках, де $V_\text{out}$ становить кілька мілівольтів, —
+\SIrange{20}{40}{\percent}. Саме цим пояснюються відхилення крайніх точок від моделей
+(наприклад, $G = \num{0.095}$ проти \num{0.082} на \SI{19.85}{\kilo\hertz} у ФНЧ).
+
+Похибку частоти зрізу оцінено як $\Delta f_c = f_c\,\Delta G\,/\,\bigl|\mathrm{d}G/\mathrm{d}\ln f\bigr|$,
+де похідну взято за нахилом АЧХ між точками інтерполяції. Для смугового фільтра додатково
+враховано похибку порогу через $\Delta G_\text{max} = \num{0.009}$. Похибка $f_0$ дорівнює половині
+кроку частоти в околі максимуму (\SI{25}{\hertz}). Теоретичні значення визначаються переважно
+ємністю: роздільна здатність \SI{1}{\nano\farad} дає $\approx\SI{0.5}{\percent}$ для $f_{c,\text{теор}}$,
+тобто $\pm\SI{8}{\hertz}$.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    Величина & Ідеальна модель & Модель з $R_o$ / $R_L$ & Експеримент & Відхилення, \% \\
+    \midrule
+    $\tau$, мкс & \num{97.7} & \num{102.6} & \num{104.8 \pm 5.7} & $+7.2$ / $+2.1$ \\
+    $f_{c,\text{НЧ}}$, Гц (АЧХ) & \num{1629} & — & \num{1672 \pm 56} & $+2.6$ \\
+    $f_{c,\text{ВЧ}}$, Гц (АЧХ) & \num{1629} & — & \num{1635 \pm 39} & $+0.4$ \\
+    $f_{c,\tau}$, Гц & \num{1629} & \num{1551} & \num{1519 \pm 83} & $-6.7$ / $-2.1$ \\
+    \midrule
+    $f_0$, Гц & \num{2345} & \numrange{2327}{2366} & \num{2335 \pm 25} & $-0.4$ \\
+    $G_\text{max}$ & \num{1} & \num{0.560} & \num{0.531 \pm 0.009} & — / $-5.2$ \\
+    $\Delta f$, Гц & \num{359} & \num{646} & \num{728 \pm 29} & — / $+12.7$ \\
+    $Q$ & \num{6.53} & \num{3.66} & \num{3.21 \pm 0.13} & — / $-12.4$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Порівняння теорії та експерименту. Відхилення — відносно ідеальної моделі / моделі з
+           $R_o = \SI{50}{\ohm}$ (для $\tau$) або з $R_L$ (для смугового фільтра).
+           Для $f_0$ модель з $R_L$ дає діапазон між нульовою фазою і максимумом $G$}
+  \label{tab:summary}
+\end{table}
+
+\begin{keyfacts}
+\textbf{Результати:} $f_{c,\text{НЧ}} = \SI{1672 \pm 56}{\hertz}$, $f_{c,\text{ВЧ}} = \SI{1635 \pm 39}{\hertz}$
+(теорія \SI{1629}{\hertz}) \textperiodcentered\ $\tau = \SI{104.8 \pm 5.7}{\micro\second}$ \textperiodcentered\
+$f_0 = \SI{2335 \pm 25}{\hertz}$ (теорія \SI{2345}{\hertz}) \textperiodcentered\
+$\Delta f = \SI{728 \pm 29}{\hertz}$ \textperiodcentered\ $Q = \num{3.21 \pm 0.13}$
+\end{keyfacts}
+
+\section{Висновки}
+Досліджено проходження синусоїдального сигналу через RC-фільтри низьких і високих частот та
+смуговий фільтр $R$–$(L\parallel C)$. Для кожного кола виміряно АЧХ, для RC-фільтрів — також ФЧХ і
+сталу часу. Результати порівняно з моделями, побудованими за фактичними параметрами елементів.
+
+\begin{enumerate}
+  \item \textbf{RC-фільтри.} Та сама пара $R_1 = \SI{997}{\ohm}$, $C = \SI{98}{\nano\farad}$ дає протилежні
+        характеристики залежно від того, з якого елемента знімають вихід. ФНЧ пропускає низькі
+        частоти ($G = \num{0.978}$ на \SI{496}{\hertz}) і послаблює високі ($G = \num{0.095}$ на \SI{19.85}{\kilo\hertz}).
+        ФВЧ навпаки: від $G = \num{0.035}$ на \SI{52}{\hertz} до $G \approx 1$ вище \SI{10}{\kilo\hertz}.
+        Нахили АЧХ далеко від зрізу ($-17.9$ і $+19.0$~дБ/дек) відповідають фільтру першого порядку.
+        Виміряні точки лежать на модельних кривих \eqref{eq:lp}, \eqref{eq:hp} у межах похибки
+        відліку осцилографа.
+  \item \textbf{Реактивний опір і фаза.} Обидві характеристики визначає частотна залежність
+        $X_C = 1/(2\pi fC)$. Фаза виходу змінюється від $\approx\ang{0}$ до \ang{-77} для ФНЧ і від \ang{+87}
+        до $\approx\ang{0}$ для ФВЧ. Для ФВЧ вона збігається з моделлю в межах \ang{1.6}. Для ФНЧ модуль
+        фази систематично на \ang{1.5}–\ang{5} менший за модельний через похибку відліку $\Delta t$, тому $f_c$
+        ФНЧ визначено за амплітудним критерієм.
+  \item \textbf{Частоти зрізу і стала часу.} За рівнем \SI{-3}{\deci\bel}
+        $f_{c,\text{НЧ}} = \SI{1672 \pm 56}{\hertz}$ і $f_{c,\text{ВЧ}} = \SI{1635 \pm 39}{\hertz}$. Обидва значення
+        збігаються з $f_{c,\text{теор}} = 1/(2\pi R_1C) = \SI{1629}{\hertz}$ у межах похибки (відхилення
+        \SI{2.6}{\percent} і \SI{0.4}{\percent}). Стала часу з осцилограми $\tau = \SI{104.8 \pm 5.7}{\micro\second}$
+        на \SI{7}{\percent} більша за $R_1C$, бо перехідний процес іде також через вихідний опір
+        генератора. З урахуванням $R_o \approx \SI{50}{\ohm}$ розбіжність зменшується до \SI{2}{\percent}.
+        Частотний метод від $R_o$ не залежить, оскільки $V_\text{in}$ вимірювали на вході кола.
+  \item \textbf{Смуговий фільтр.} Резонансна частота $f_0 = \SI{2335 \pm 25}{\hertz}$ збігається з
+        $1/(2\pi\sqrt{LC}) = \SI{2345}{\hertz}$ (відхилення \SI{0.4}{\percent}) і підтверджує маркування
+        котушки: $L_\text{еф} = \SI{47.4 \pm 1.0}{\milli\henry}$. Втрати в реальній котушці суттєво змінюють
+        форму резонансної кривої. Замість ідеальних $G_\text{max} = 1$ і $Q = \num{6.5}$ отримано
+        $G_\text{max} = \num{0.531}$, $\Delta f = \SI{728 \pm 29}{\hertz}$ і $Q = \num{3.21 \pm 0.13}$. Модель з опором
+        обмотки $R_L = \SI{84.7}{\ohm}$ пояснює основну частину розбіжності ($G_\text{max} = \num{0.560}$,
+        $Q = \num{3.66}$). Залишок у \SIrange{5}{13}{\percent} відповідає ефективному опору втрат
+        \SIrange{95}{110}{\ohm} на частоті резонансу; його можуть давати втрати в осерді, скін-ефект
+        і навантаження осцилографом.
+\end{enumerate}
+
+% Розкоментуйте, якщо цитуєте джерела через \cite{} (записи — у references.bib):
+% \ucuprintbibliography
+
+\end{document}
