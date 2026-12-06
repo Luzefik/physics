@@ -13,7 +13,6 @@
 \student{Довбенчук Олена}
 \student{Кульбаба Андрій}
 \student{Магарита Ія}
-\student{Пастарнак Марко}
 
 \makeatletter
 \renewcommand{\ucu@labelstudent}{Студенти}
@@ -41,10 +40,8 @@
   legend style={draw=none, at={(0.5,1.02)}, anchor=south, legend columns=2, font=\small},
 }}
 
-% Виміряні параметри елементів (СІ) для модельних кривих
 \def\Rone{997}
 \def\Rtwo{4520}
-\def\RL{84.7}
 \def\Lind{0.047}
 \def\Ccap{9.8e-8}
 
@@ -60,31 +57,16 @@
   \item Визначити коефіцієнт передавання, частоти зрізу, часову сталу RC-кола, резонансну частоту,
   ширину смуги пропускання та добротність.
 \end{enumerate}
-\begin{table}[H]
-  \centering
-  \begin{tabular}{@{}lccl@{}}
-    \toprule
-    Елемент & Значення & Одиниця & Спосіб визначення \\
-    \midrule
-    $R_1$ (ФНЧ і ФВЧ) & \num{997} & Ом & мультиметр \\
-    $R_2$ (смуговий фільтр) & \num{4520} & Ом & мультиметр, резистор \\
-    $C$ & \num{98} & нФ & мультиметр, $100$~нФ  \\
-    $L$ & \num{47} & мГн &  котушка \\
-    $R_L$ (опір обмотки) & \num{84.7} & Ом & мультиметр \\
-    \bottomrule
-  \end{tabular}
-  \caption{Фактичні параметри елементів}
-  \label{tab:params}
-\end{table}
 
 \section{Теоретичні відомості}
 
 \textbf{Гармонічний сигнал і фазовий зсув.} В усталеному синусоїдальному режимі напруга й струм
 у лінійному колі мають однакову частоту, але різні амплітуди й фази:
 \begin{equation}
-  u(t) = U_m \sin\omega t, \qquad i(t) = I_m \sin(\omega t - \varphi), \qquad
-  \omega = 2\pi f = \frac{2\pi}{T_\text{пер}}. \label{eq:harm}
+  u(t) = U_m \sin(\omega t), \qquad i(t) = I_m \sin(\omega t - \varphi), \qquad
+  \omega = 2\pi f = \frac{2\pi}{T_\text{пер}}, \label{eq:harm}
 \end{equation}
+де $\varphi$ — зсув фаз між напругою і струмом ($\varphi > 0$: струм відстає від напруги).
 На двоканальному осцилографі фазовий зсув знаходять за часовим зміщенням $\Delta t$ між
 однаковими точками двох синусоїд. У цій роботі $\delta$ — фаза виходу відносно входу,
 $\Delta t = t_\text{CH2} - t_\text{CH1}$, тому
@@ -93,25 +75,74 @@ $\Delta t = t_\text{CH2} - t_\text{CH1}$, тому
 \end{equation}
 Якщо вихід запізнюється ($\Delta t > 0$), то $\delta < 0$; якщо випереджає — $\delta > 0$.
 
-\textbf{Реактивні опори.} Для резистора $u_R = Ri$: струм і напруга синфазні. Для конденсатора
-$i_C = C\,\mathrm{d}u_C/\mathrm{d}t$: струм випереджає напругу на \ang{90}. Для котушки
-$u_L = L\,\mathrm{d}i_L/\mathrm{d}t$: напруга випереджає струм на \ang{90}. Відношення амплітуд
-задають реактивні опори
-\begin{equation}
-  X_C = \frac{1}{\omega C} = \frac{1}{2\pi f C}, \qquad X_L = \omega L = 2\pi f L . \label{eq:reactance}
-\end{equation}
-$X_C$ спадає з частотою (на постійному струмі конденсатор — розрив, на високих частотах —
-майже коротке замикання), $X_L$ зростає з частотою. На відміну від $R$, реактивні опори
-пов'язані не з втратами, а з накопиченням і поверненням енергії поля: середня потужність
-$P = U_\text{rms}I_\text{rms}\cos\varphi$ на ідеальних $L$ і $C$ дорівнює нулю, бо $|\varphi| = \ang{90}$.
+\textbf{Реактивні опори.} Для резистора $u_R = Ri$: струм і напруга синфазні (збігаються за фазою).
+Розгляньмо два випадки.
 
-\textbf{Імпеданс.} У послідовному RLC-колі напруга $IR$ співнапрямлена зі струмом, а $IX_L$ та
-$IX_C$ протилежні одна одній і перпендикулярні до $IR$ (векторна діаграма). За теоремою Піфагора
+\emph{Конденсатор.} Загальне рівняння для конденсатора: $i_C = C\,\mathrm{d}u_C/\mathrm{d}t$.
+Воно випливає з $q = C u_C$ та $i = \mathrm{d}q/\mathrm{d}t$.
+Нехай напруга на ньому $u_C = U_m \sin(\omega t)$, тоді
+\begin{equation}
+  i_C = \frac{\mathrm{d}q}{\mathrm{d}t} = C\,\frac{\mathrm{d}u_C}{\mathrm{d}t}
+      = C\,\frac{\mathrm{d}}{\mathrm{d}t}\bigl(U_m \sin(\omega t)\bigr)
+      = \omega C\,U_m \cos(\omega t) = \omega C\,U_m \sin\Bigl(\omega t + \frac{\pi}{2}\Bigr). \label{eq:cap}
+\end{equation}
+Отже, струм через конденсатор випереджає напругу на ньому на $\pi/2$ (\ang{90}).
+
+\emph{Котушка індуктивності.} Рівняння для котушки: $u_L = L\,\mathrm{d}i_L/\mathrm{d}t$.
+Нехай струм через неї $i_L = I_m \sin(\omega t)$, тоді
+\begin{equation}
+  u_L = L\,\frac{\mathrm{d}}{\mathrm{d}t}\bigl(I_m \sin(\omega t)\bigr)
+      = \omega L\,I_m \cos(\omega t) = \omega L\,I_m \sin\Bigl(\omega t + \frac{\pi}{2}\Bigr). \label{eq:ind}
+\end{equation}
+
+Звідси видно, що за однакової напруги на $L$ і $C$ (як у паралельному контурі) струм конденсатора
+випереджає напругу на $\pi/2$, а струм котушки на стільки ж відстає, тож $i_C$ і $i_L$ протилежні
+за фазою (зсув $\pi$).
+
+Порівнюючи амплітуди в \eqref{eq:cap} і \eqref{eq:ind}, отримуємо зв'язок амплітуд струму й напруги:
+\begin{align}
+  \text{конденсатор:}\quad & I_m = \omega C\,U_m, \label{eq:amp-c} \\
+  \text{котушка:}\quad     & U_m = \omega L\,I_m. \label{eq:amp-l}
+\end{align}
+Введемо поняття реактивного опору.
+Реактивний опір (реактанс, англ.\ reactance) — фізична величина, що визначає опір, який чинить
+змінному струму електрична ємність та індуктивність кола чи його ділянки.
+Ідеальна котушка не має активного опору, а реальна має ще й опір обмотки $R_L$;
+реактивний опір $X_L$ є в обох випадках. Реактивні опори конденсатора й котушки:
+\begin{equation}
+  X_C = \frac{U_m}{I_m} = \frac{U_m}{\omega C\,U_m} = \frac{1}{\omega C} = \frac{1}{2\pi f C}, \qquad
+  X_L = \frac{U_m}{I_m} = \frac{\omega L\,I_m}{I_m} = \omega L = 2\pi f L . \label{eq:reactance}
+\end{equation}
+
+\textbf{Імпеданс.} У послідовному RLC-колі через усі елементи тече той самий струм, тому візьмемо
+систему координат, у якій горизонтальна вісь напрямлена вздовж струму. Напруга на резисторі
+$U_R = I_m R$ синфазна зі струмом і лежить на цій осі. Напруга на котушці $U_L = I_m X_L$ випереджає
+струм на \ang{90}, тому її відкладаємо вертикально вгору; напруга на конденсаторі $U_C = I_m X_C$
+відстає від струму на \ang{90}, тому її відкладаємо вертикально вниз (рис.~\ref{fig:phasor}).
+Отже, $I_m X_L$ та $I_m X_C$ протилежні одна одній і перпендикулярні до $I_m R$.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[>=stealth, thick]
+    \draw[->] (0,0) -- (0,2.2) node[right] {$I_m X_L$};
+    \draw[->] (0,0) -- (0,-0.9) node[right] {$I_m X_C$};
+    \draw[->] (0,0) -- (6,0) node[midway, below] {$I_m R$};
+    \draw[->] (0,0) -- (6,1.3) node[midway, above] {$I_m Z$};
+    \draw[dashed] (6,0) -- (6,1.3) node[midway, right] {$I_m (X_L - X_C)$};
+    \draw[thin] (1.6,0) arc[start angle=0, end angle=12.2, radius=1.6];
+    \node at (1.95,0.18) {$\varphi$};
+    \node[left] at (0,0) {$0$};
+  \end{tikzpicture}
+  \caption{Векторна діаграма напруг послідовного RLC-кола ($X_L > X_C$)}
+  \label{fig:phasor}
+\end{figure}
+
+\noindent Горизонтальна складова повної напруги дорівнює $I_m R$, вертикальна — $I_m(X_L - X_C)$.
+За теоремою Піфагора
 \begin{equation}
   Z = \frac{U_m}{I_m} = \sqrt{R^2 + (X_L - X_C)^2}, \qquad
   \tan\varphi = \frac{X_L - X_C}{R}. \label{eq:impedance}
 \end{equation}
-Отже, повний опір $Z$ не є простою сумою $R$, $X_L$ і $X_C$: складові додаються з урахуванням фаз.
 
 \textbf{Коефіцієнт передавання.} Фільтр — це подільник напруги, одне з плечей якого реактивне.
 Його характеризують амплітудним коефіцієнтом передавання та його значенням у децибелах:
@@ -120,6 +151,35 @@ $IX_C$ протилежні одна одній і перпендикулярн�
 \end{equation}
 $G = 1$ відповідає \SI{0}{\deci\bel}; $G = 1/\sqrt2 \approx 0.707$ — \SI{-3.01}{\deci\bel}
 (потужність удвічі менша); $G = 0.1$ — \SI{-20}{\deci\bel}.
+Таким чином, рівень $G = G_\text{max}/\sqrt2$ (\SI{-3}{\deci\bel}) можна взяти за межу між смугою
+пропускання і смугою загасання: частоту, на якій $G$ спадає до цього рівня, називають частотою
+зрізу $f_c$ (рис.~\ref{fig:passband}). ФНЧ пропускає частоти, нижчі за $f_c$, а ФВЧ — вищі.
+Фільтр при цьому не відрізає \SI{70}{\percent} сигналу: на самій частоті зрізу вихідна амплітуда
+становить \SI{70.7}{\percent} від вхідної, а далі від $f_c$ спадає поступово.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[labplot, height=5.5cm, xmode=log, domain=0.01:100, samples=200,
+        xmin=0.01, xmax=100, ymin=0, ymax=1.1,
+        xtick={1}, xticklabels={$f_c$}, ytick={0, 0.707, 1},
+        yticklabels={$0$, $1/\sqrt2$, $1$},
+        xlabel={$f$ (логарифмічна шкала)}, ylabel={$G$}]
+      \fill[series1!10] (axis cs:0.01,0) rectangle (axis cs:1,1.1);
+      \fill[series2!10] (axis cs:1,0) rectangle (axis cs:100,1.1);
+      \addplot[series1, very thick] {1/sqrt(1 + x^2)};
+      \addlegendentry{ФНЧ}
+      \addplot[series2, very thick, dashed] {x/sqrt(1 + x^2)};
+      \addlegendentry{ФВЧ}
+      \draw[dashed, gray] (axis cs:0.01,0.707) -- (axis cs:100,0.707);
+      \draw[dashed, gray] (axis cs:1,0) -- (axis cs:1,1.1);
+      \node[font=\small, align=center] at (axis cs:0.1,0.3) {смуга пропускання\\ФНЧ};
+      \node[font=\small, align=center] at (axis cs:10,0.3) {смуга пропускання\\ФВЧ};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Схематичні АЧХ RC-фільтрів. Частота зрізу $f_c$ — це частота, де $G = 1/\sqrt2$ (\SI{-3}{\deci\bel})}
+  \label{fig:passband}
+\end{figure}
 
 \begin{figure}[H]
   \centering
@@ -146,20 +206,92 @@ $G = 1$ відповідає \SI{0}{\deci\bel}; $G = 1/\sqrt2 \approx 0.707$ —
   \begin{minipage}{0.34\linewidth}\centering
     \begin{circuitikz}[scale=0.8, transform shape]
       \draw (0,2) node[ocirc, label=left:$V_\text{in}$]{} to[R, l=$R_2$] (2,2)
-            -- (4.2,2) node[ocirc, label=right:$V_\text{out}$]{};
-      \draw (2,2) to[L, l_=$L$, *-] (2,1) to[R, l_=$R_L$, -*] (2,0);
-      \draw (3.4,2) to[C, l=$C$, *-*] (3.4,0);
-      \draw (0,0) node[ocirc]{} -- (4.2,0) node[ocirc]{};
-      \draw (3.4,0) node[ground]{};
+            -- (4.6,2) node[ocirc, label=right:$V_\text{out}$]{};
+      \draw (2,2) to[C, l=$C$, *-*] (2,0);
+      \draw (3.3,2) to[cute inductor, l=$L$, *-*] (3.3,0);
+      \draw (0,0) node[ocirc]{} -- (4.6,0) node[ocirc]{};
+      \draw (2,0) node[ground]{};
     \end{circuitikz}\\[2pt]
     \small в) смуговий $R$–$(L\parallel C)$
   \end{minipage}
-  \caption{Досліджувані фільтри. $R_L$ — активний опір обмотки реальної котушки}
+  \caption{Досліджувані фільтри}
   \label{fig:schemes}
 \end{figure}
+Подібні фільтри схожі на схему подільника напруги, тож проведемо аналогію з цією моделлю.
+Для резистивного подільника
+\begin{equation}
+  \frac{V_\text{out}}{V_\text{in}} = \frac{R_2}{R_1 + R_2} . \label{eq:divider}
+\end{equation}
+Для ФНЧ аналогічно отримаємо
+\begin{equation*}
+  \frac{V_\text{out}}{V_\text{in}} = \frac{X_C}{Z}, \qquad Z = \sqrt{R^2 + X_C^2},
+\end{equation*}
+де $X_C$ — реактивний опір конденсатора, а $Z$ — імпеданс. Тобто опори подільника замінюються так:
+\begin{equation*}
+  R_2 \;\to\; X_C, \qquad R_1 + R_2 \;\to\; Z .
+\end{equation*}
+Імпедансом називають векторну (або комплексну) суму активного та реактивного опорів, тому
+\begin{equation*}
+  Z \neq R + X_C .
+\end{equation*}
 
 \textbf{RC-фільтр низьких частот} (рис.~\ref{fig:schemes}а). Вихід знімають з конденсатора.
-Напруги на $R$ і $C$ зсунуті на \ang{90}, тому $U_\text{in}^2 = (IR)^2 + (IX_C)^2$, а $U_\text{out} = IX_C$:
+Виведемо $G_\text{НЧ}$ і $\delta_\text{НЧ}$ покроково.
+
+\emph{Крок 1. Напруги на елементах.} $R$ і $C$ з'єднані послідовно, тому через них тече той самий
+струм з амплітудою $I_m$:
+\begin{equation*}
+  U_R = I_m R, \qquad U_C = I_m X_C, \qquad X_C = \frac{1}{\omega C}.
+\end{equation*}
+
+\emph{Крок 2. Вхідна напруга.} $U_R$ синфазна зі струмом, а $U_C$ відстає від нього на \ang{90}
+(рис.~\ref{fig:phasor} без котушки). Вектори перпендикулярні, тож за теоремою Піфагора
+\begin{equation*}
+  U_\text{in} = \sqrt{U_R^2 + U_C^2} = I_m\sqrt{R^2 + X_C^2} = I_m Z .
+\end{equation*}
+
+\emph{Крок 3. Вихідна напруга} — це напруга на конденсаторі:
+\begin{equation*}
+  U_\text{out} = U_C = I_m X_C .
+\end{equation*}
+
+\emph{Крок 4. Коефіцієнт передавання.} Ділимо, $I_m$ скорочується:
+\begin{equation*}
+  G_\text{НЧ} = \frac{U_\text{out}}{U_\text{in}} = \frac{I_m X_C}{I_m\sqrt{R^2 + X_C^2}}
+              = \frac{X_C}{\sqrt{R^2 + X_C^2}} .
+\end{equation*}
+
+\emph{Крок 5. Підставляємо $X_C$.} Ділимо чисельник і знаменник на $X_C$:
+\begin{equation*}
+  G_\text{НЧ} = \frac{1}{\sqrt{\dfrac{R^2}{X_C^2} + 1}} .
+\end{equation*}
+Відношення опорів під коренем:
+\begin{equation*}
+  \frac{R}{X_C} = \frac{R}{1/(\omega C)} = \omega RC ,
+\end{equation*}
+тому
+\begin{equation*}
+  G_\text{НЧ} = \frac{1}{\sqrt{1 + (\omega RC)^2}} .
+\end{equation*}
+
+\emph{Крок 6. Фаза.} Відлічуємо фази від струму. За \eqref{eq:impedance} без котушки фази вхідної
+напруги та вихідної (на конденсаторі) такі:
+\begin{equation*}
+  \varphi_\text{in} = -\arctan\frac{X_C}{R}, \qquad \varphi_\text{out} = -\ang{90} .
+\end{equation*}
+Фаза виходу відносно входу:
+\begin{equation*}
+  \delta_\text{НЧ} = \varphi_\text{out} - \varphi_\text{in} = -\ang{90} + \arctan\frac{X_C}{R} .
+\end{equation*}
+Для $a > 0$ виконується тотожність
+\begin{equation*}
+  \arctan a + \arctan\frac{1}{a} = \ang{90} ,
+\end{equation*}
+тому
+\begin{equation*}
+  \delta_\text{НЧ} = -\arctan\frac{R}{X_C} = -\arctan(\omega RC) .
+\end{equation*}
+Остаточно маємо
 \begin{equation}
   G_\text{НЧ} = \frac{X_C}{\sqrt{R^2 + X_C^2}} = \frac{1}{\sqrt{1 + (\omega RC)^2}}, \qquad
   \delta_\text{НЧ} = -\arctan(\omega RC). \label{eq:lp}
@@ -184,18 +316,185 @@ $\delta_\text{ВЧ} = +\ang{45}$:
 Далеко від зрізу ($f \gg f_c$ для ФНЧ, $f \ll f_c$ для ФВЧ) $G \propto f^{\mp1}$, тобто нахил
 АЧХ прямує до $\mp\SI{20}{\deci\bel}$ на декаду.
 
-\textbf{Стала часу.} Для прямокутного вхідного сигналу ФНЧ описується рівнянням
-$RC\,\dot u_C + u_C = u_\text{in}(t)$. Розряджання від $U_0$ і заряджання до $U_0$:
+\textbf{Стала часу.} Подамо на ФНЧ прямокутний сигнал і виведемо, як змінюється напруга на
+конденсаторі.
+
+\emph{Крок 1. Рівняння кола.} За другим законом Кірхгофа вхідна напруга дорівнює сумі напруг на
+резисторі й конденсаторі:
+\begin{equation*}
+  u_\text{in} = u_R + u_C = iR + u_C .
+\end{equation*}
+Струм у колі — це струм конденсатора \eqref{eq:cap}:
+\begin{equation*}
+  i = C\,\frac{\mathrm{d}u_C}{\mathrm{d}t} .
+\end{equation*}
+Підставляємо і отримуємо диференціальне рівняння ФНЧ:
+\begin{equation*}
+  RC\,\frac{\mathrm{d}u_C}{\mathrm{d}t} + u_C = u_\text{in}(t) .
+\end{equation*}
+
+\emph{Крок 2. Розряджання.} Після спаду прямокутного імпульсу вхідна напруга дорівнює нулю, а
+конденсатор у початковий момент заряджений до $U_0$:
+\begin{equation*}
+  u_\text{in} = 0, \qquad u_C(0) = U_0 .
+\end{equation*}
+Рівняння набуває вигляду
+\begin{equation*}
+  RC\,\frac{\mathrm{d}u_C}{\mathrm{d}t} = -u_C .
+\end{equation*}
+Розділяємо змінні:
+\begin{equation*}
+  \frac{\mathrm{d}u_C}{u_C} = -\frac{\mathrm{d}t}{RC} .
+\end{equation*}
+Інтегруємо від $0$ до $t$ (напруга при цьому змінюється від $U_0$ до $u_C$):
+\begin{equation*}
+  \int_{U_0}^{u_C} \frac{\mathrm{d}u}{u} = -\frac{1}{RC}\int_0^t \mathrm{d}t'
+  \quad\Rightarrow\quad
+  \ln\frac{u_C}{U_0} = -\frac{t}{RC}
+  \quad\Rightarrow\quad
+  u_C(t) = U_0\,e^{-t/(RC)} .
+\end{equation*}
+
+\emph{Крок 3. Заряджання.} На вході стала напруга $U_0$, конденсатор спочатку розряджений:
+\begin{equation*}
+  u_\text{in} = U_0, \qquad u_C(0) = 0 .
+\end{equation*}
+Введемо різницю між вхідною напругою і напругою на конденсаторі:
+\begin{equation*}
+  w = U_0 - u_C, \qquad \frac{\mathrm{d}w}{\mathrm{d}t} = -\frac{\mathrm{d}u_C}{\mathrm{d}t}, \qquad w(0) = U_0 .
+\end{equation*}
+Тоді рівняння з кроку 1 переходить у таке саме, як під час розряджання:
+\begin{equation*}
+  RC\,\frac{\mathrm{d}w}{\mathrm{d}t} = -w
+  \quad\Rightarrow\quad
+  w(t) = U_0\,e^{-t/(RC)}
+  \quad\Rightarrow\quad
+  u_C(t) = U_0\bigl(1 - e^{-t/(RC)}\bigr) .
+\end{equation*}
+
+\emph{Крок 4. Стала часу.} В обох розв'язках час входить лише через відношення $t/(RC)$, тому
+величину
+\begin{equation*}
+  \tau = RC, \qquad [\tau] = \text{Ом}\cdot\text{Ф} = \frac{\text{В}}{\text{А}}\cdot\frac{\text{Кл}}{\text{В}} = \text{с}
+\end{equation*}
+називають сталою часу. Остаточно:
 \begin{equation}
   u_C(t) = U_0\,e^{-t/\tau}, \qquad u_C(t) = U_0\bigl(1 - e^{-t/\tau}\bigr), \qquad \tau = RC. \label{eq:tau}
 \end{equation}
-За час $\tau$ напруга спадає до $U_0/e \approx 0.368\,U_0$ або зростає до $0.632\,U_0$.
-Порівнявши з \eqref{eq:fc}, отримуємо незалежну перевірку частоти зрізу: $f_{c,\tau} = 1/(2\pi\tau)$.
+Підставивши $t = \tau$, отримуємо
+\begin{equation*}
+  e^{-1} \approx 0.368, \qquad 1 - e^{-1} \approx 0.632 ,
+\end{equation*}
 
-\textbf{Смуговий фільтр і резонанс} (рис.~\ref{fig:schemes}в). На низьких частотах вихід шунтує
-котушка ($X_L \to 0$), на високих — конденсатор ($X_C \to 0$). На частоті, де $X_L = X_C$, реактивні
-струми гілок $L$ і $C$ рівні за амплітудою і протилежні за фазою, опір контуру $L\parallel C$
-максимальний, і $V_\text{out}$ досягає максимуму:
+\emph{Крок 5. Зв'язок із частотою зрізу.} Порівнявши \eqref{eq:tau} з \eqref{eq:fc}, отримуємо
+незалежну перевірку частоти зрізу:
+\begin{equation*}
+  f_{c,\tau} = \frac{1}{2\pi\tau} .
+\end{equation*}
+
+\textbf{Смуговий фільтр і резонанс} (рис.~\ref{fig:schemes}в). Це теж подільник напруги: верхнє
+плече — резистор $R$, нижнє — контур $L\parallel C$, з якого знімають вихід. Тому спершу знайдемо,
+як опір контуру $Z_{LC}$ залежить від частоти.
+
+\emph{Крок 1. Струми гілок.} Котушка й конденсатор з'єднані паралельно, тож напруга $U$ на них
+однакова, а струми гілок
+\begin{equation*}
+  I_L = \frac{U}{X_L}, \qquad I_C = \frac{U}{X_C} .
+\end{equation*}
+Струм котушки відстає від напруги на \ang{90}, а струм конденсатора випереджає її на \ang{90}.
+Отже, ці струми протилежні за фазою і віднімаються:
+\begin{equation*}
+  I_{LC} = \bigl|I_C - I_L\bigr| = U\left|\frac{1}{X_C} - \frac{1}{X_L}\right| .
+\end{equation*}
+
+\emph{Крок 2. Опір контуру.} Ділимо напругу на струм:
+\begin{equation*}
+  Z_{LC} = \frac{U}{I_{LC}} = \frac{1}{\left|\dfrac{1}{X_C} - \dfrac{1}{X_L}\right|}
+         = \frac{X_L X_C}{\bigl|X_L - X_C\bigr|} .
+\end{equation*}
+Підставляємо реактивні опори \eqref{eq:reactance}:
+\begin{equation*}
+  X_L = \omega L, \qquad X_C = \frac{1}{\omega C} .
+\end{equation*}
+Множимо чисельник і знаменник на $\omega C$:
+\begin{equation*}
+  Z_{LC} = \frac{\omega L \cdot \dfrac{1}{\omega C}}{\left|\omega L - \dfrac{1}{\omega C}\right|}
+         = \frac{\omega L}{\bigl|1 - \omega^2 LC\bigr|} .
+\end{equation*}
+
+\emph{Крок 3. Три режими} (рис.~\ref{fig:bp-regimes}).
+
+\emph{Низькі частоти.} Опір котушки малий, тому малий і опір контуру:
+\begin{equation*}
+  X_L \to 0 \quad\Rightarrow\quad Z_{LC} \approx X_L \to 0 \quad\Rightarrow\quad V_\text{out} \to 0 .
+\end{equation*}
+Котушка майже закорочує вихід, і вся вхідна напруга падає на резисторі.
+
+\emph{Резонанс.} Реактивні опори рівні:
+\begin{equation*}
+  X_L = X_C \quad\Rightarrow\quad \omega_0 L = \frac{1}{\omega_0 C} \quad\Rightarrow\quad
+  \omega_0 = \frac{1}{\sqrt{LC}} .
+\end{equation*}
+Тоді струми гілок рівні за амплітудою, повністю компенсують один одного, і
+\begin{equation*}
+  I_{LC} = 0 \quad\Rightarrow\quad Z_{LC} \to \infty \quad\Rightarrow\quad V_\text{out} = V_\text{in} .
+\end{equation*}
+Контур поводиться як розрив кола: струм через резистор не тече, напруга на ньому не спадає, і
+весь вхідний сигнал потрапляє на вихід. При цьому всередині контуру між $L$ і $C$ циркулює струм.
+
+\emph{Високі частоти.} Тепер малий опір конденсатора:
+\begin{equation*}
+  X_C \to 0 \quad\Rightarrow\quad Z_{LC} \approx X_C \to 0 \quad\Rightarrow\quad V_\text{out} \to 0 .
+\end{equation*}
+Вихід закорочує конденсатор.
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.32\linewidth}\centering
+    \begin{circuitikz}[scale=0.75, transform shape]
+      \draw (0,2) node[ocirc, label=left:$V_\text{in}$]{} to[R, l=$R$] (2,2)
+            -- (3.8,2) node[ocirc, label=right:$V_\text{out}$]{};
+      \draw[very thick] (2,2) to[short, *-*] (2,0);
+      \node[right] at (2,1) {$L$};
+      \draw[gray] (3,2) to[C, l=$C$, *-*] (3,0);
+      \draw (0,0) node[ocirc]{} -- (3.8,0) node[ocirc]{};
+    \end{circuitikz}\\[2pt]
+    \small а) $f \ll f_0$: $L$ — коротке\\замикання, $V_\text{out} \to 0$
+  \end{minipage}\hfill
+  \begin{minipage}{0.32\linewidth}\centering
+    \begin{circuitikz}[scale=0.75, transform shape]
+      \draw (0,2) node[ocirc, label=left:$V_\text{in}$]{} to[R, l=$R$] (2,2)
+            -- (3.8,2) node[ocirc, label=right:$V_\text{out}$]{};
+      \draw (2.5,2) to[short, *-o] (2.5,1.25);
+      \draw (2.5,0.75) to[short, o-*] (2.5,0);
+      \node[right, align=left, font=\small] at (2.6,1) {$L\parallel C$\\розрив};
+      \draw (0,0) node[ocirc]{} -- (3.8,0) node[ocirc]{};
+    \end{circuitikz}\\[2pt]
+    \small б) $f = f_0$: $Z_{LC} \to \infty$,\\$V_\text{out} = V_\text{in}$
+  \end{minipage}\hfill
+  \begin{minipage}{0.32\linewidth}\centering
+    \begin{circuitikz}[scale=0.75, transform shape]
+      \draw (0,2) node[ocirc, label=left:$V_\text{in}$]{} to[R, l=$R$] (2,2)
+            -- (3.8,2) node[ocirc, label=right:$V_\text{out}$]{};
+      \draw[gray] (2,2) to[cute inductor, l=$L$, *-*] (2,0);
+      \draw[very thick] (3,2) to[short, *-*] (3,0);
+      \node[right] at (3,1) {$C$};
+      \draw (0,0) node[ocirc]{} -- (3.8,0) node[ocirc]{};
+    \end{circuitikz}\\[2pt]
+    \small в) $f \gg f_0$: $C$ — коротке\\замикання, $V_\text{out} \to 0$
+  \end{minipage}
+  \caption{Еквівалентні схеми смугового фільтра в трьох режимах. Сірим показано елемент, який
+           у цьому режимі не впливає на вихід}
+  \label{fig:bp-regimes}
+\end{figure}
+
+\emph{Крок 4. Коефіцієнт передавання.} Через $R$ і контур тече той самий струм. Напруга на $R$
+синфазна зі струмом, а на ідеальному контурі зсунута на \ang{90}, бо контур суто реактивний.
+Тому, як і для ФНЧ,
+\begin{equation*}
+  G_\text{смуг} = \frac{Z_{LC}}{\sqrt{R^2 + Z_{LC}^2}} .
+\end{equation*}
+Підставляємо $Z_{LC}$ з кроку 2 і множимо чисельник і знаменник на $\bigl|1 - \omega^2 LC\bigr|$:
 \begin{equation}
   f_0 = \frac{1}{2\pi\sqrt{LC}}, \qquad
   G_\text{смуг} = \frac{\omega L}{\sqrt{\bigl[R(1-\omega^2LC)\bigr]^2 + (\omega L)^2}} . \label{eq:bp}
@@ -207,26 +506,30 @@ $f_{c,\pm}$ визначають за рівнем $G_\text{max}/\sqrt2$; шир
   \Delta f_\text{ідеал} = \frac{1}{2\pi RC}, \quad Q_\text{ідеал} = R\sqrt{\frac{C}{L}} . \label{eq:q}
 \end{equation}
 
-\textbf{Урахування втрат у котушці.} Реальна котушка — це $L$ з послідовним опором обмотки $R_L$.
-Сумуючи провідності гілок $j\omega C$ і $1/(R_L + j\omega L)$, для всього фільтра отримуємо
-\begin{equation}
-  G = \left[\left(1 + \frac{R R_L}{R_L^2 + \omega^2L^2}\right)^{\!2}
-      + R^2\left(\omega C - \frac{\omega L}{R_L^2 + \omega^2L^2}\right)^{\!2}\right]^{-1/2} . \label{eq:bp-rl}
-\end{equation}
-Поблизу резонансу, коли $\omega_0 L \gg R_L$, втрати еквівалентні опору $R_p = L/(CR_L)$,
-увімкненому паралельно до контуру. Тоді $R$ і $R_p$ утворюють подільник, і
-\begin{equation}
-  G_\text{max} \approx \frac{R_p}{R + R_p}, \qquad Q \approx (R\parallel R_p)\sqrt{\frac{C}{L}} . \label{eq:rp}
-\end{equation}
-Отже, втрати в котушці знижують максимум передавання і розширюють смугу.
-
 \textbf{Вплив джерела.} Генератор має вихідний опір $R_o$, тому напруга на вході кола залежить від
 його вхідного опору, а отже й від частоти. Через це $V_\text{in}$ вимірювали осцилографом у кожній
 точці, а не брали з налаштувань генератора.
 
 \section{Хід роботи та результати вимірювань}
 Перед вимірюваннями мультиметром визначили фактичні значення $R_1$, $R_2$, $C$ і $R_L$
-(табл.~\ref{tab:params}) та розрахували очікувані характеристики:
+(табл.~\ref{tab:params}).
+\begin{table}[H]
+  \centering
+  \begin{tabular}{@{}lccl@{}}
+    \toprule
+    Елемент & Значення & Одиниця & Спосіб визначення \\
+    \midrule
+    $R_1$ (ФНЧ і ФВЧ) & \num{997} & Ом & мультиметр \\
+    $R_2$ (смуговий фільтр) & \num{4520} & Ом & мультиметр \\
+    $C$ & \num{98} & нФ & мультиметр (номінал \SI{100}{\nano\farad}) \\
+    $L$ & \num{47} & мГн & маркування котушки \\
+    $R_L$ (опір обмотки) & \num{84.7} & Ом & мультиметр \\
+    \bottomrule
+  \end{tabular}
+  \caption{Фактичні параметри елементів}
+  \label{tab:params}
+\end{table}
+За цими значеннями розрахували очікувані характеристики:
 \begin{gather*}
   \tau_\text{теор} = R_1 C = \SI{97.7}{\micro\second}, \qquad
   f_{c,\text{теор}} = \frac{1}{2\pi R_1 C} = \SI{1629}{\hertz}, \qquad
@@ -364,39 +667,38 @@ $f_{c,\pm}$ визначають за рівнем $G_\text{max}/\sqrt2$; шир
   \centering
   \small
   \setlength{\tabcolsep}{4.5pt}
-  \begin{tabular}{@{}rrrrccccr@{}}
+  \begin{tabular}{@{}rrrrccc@{}}
     \toprule
     № & $f$, Гц & $V_\text{in,pp}$, мВ & $V_\text{out,pp}$, мВ & $G$ & $G_\text{dB}$, дБ
-      & $G_\text{ідеал}$ & $G_{R_L}$ & $\delta_{R_L}$, ° \\
+      & $G_\text{ідеал}$ \\
     \midrule
-    1 & 198 & \num{218.75} & \num{5.31} & \num{0.024} & \num{-32.30} & \num{0.013} & \num{0.023} & \num{33.3} \\
-    2 & 496 & \num{212.50} & \num{8.43} & \num{0.040} & \num{-28.03} & \num{0.034} & \num{0.038} & \num{56.5} \\
-    3 & 993 & \num{206.25} & \num{16.87} & \num{0.082} & \num{-21.75} & \num{0.079} & \num{0.080} & \num{66.0} \\
-    4 & 1490 & \num{201.56} & \num{32.18} & \num{0.160} & \num{-15.94} & \num{0.161} & \num{0.155} & \num{63.2} \\
-    5 & 1780 & \num{201.56} & \num{49.06} & \num{0.243} & \num{-12.27} & \num{0.265} & \num{0.241} & \num{55.6} \\
-    6 & 1980 & \num{200.00} & \num{68.75} & \num{0.344} & \num{-9.28} & \num{0.411} & \num{0.340} & \num{44.5} \\
-    7 & 2080 & \num{200.00} & \num{81.87} & \num{0.409} & \num{-7.76} & \num{0.537} & \num{0.407} & \num{35.7} \\
-    8 & 2130 & \num{201.56} & \num{88.12} & \num{0.437} & \num{-7.19} & \num{0.622} & \num{0.444} & \num{30.1} \\
-    9 & 2180 & \num{200.00} & \num{95.00} & \num{0.475} & \num{-6.47} & \num{0.724} & \num{0.480} & \num{23.6} \\
-    10 & 2230 & \num{200.00} & \num{100.62} & \num{0.503} & \num{-5.97} & \num{0.836} & \num{0.514} & \num{16.3} \\
-    11 & 2260 & \num{200.00} & \num{102.50} & \num{0.512} & \num{-5.81} & \num{0.901} & \num{0.531} & \num{11.5} \\
-    12 & 2310 & \num{200.00} & \num{106.25} & \num{0.531} & \num{-5.49} & \num{0.981} & \num{0.552} & \num{3.0} \\
-    13 & 2360 & \num{200.00} & \num{106.25} & \num{0.531} & \num{-5.49} & \num{0.997} & \num{0.560} & \num{-5.7} \\
-    14 & 2410 & \num{200.00} & \num{105.00} & \num{0.525} & \num{-5.60} & \num{0.942} & \num{0.555} & \num{-14.3} \\
-    15 & 2480 & \num{200.00} & \num{101.25} & \num{0.506} & \num{-5.91} & \num{0.807} & \num{0.530} & \num{-25.5} \\
-    16 & 2580 & \num{200.00} & \num{91.87} & \num{0.459} & \num{-6.76} & \num{0.625} & \num{0.473} & \num{-38.6} \\
-    17 & 2680 & \num{200.00} & \num{81.87} & \num{0.409} & \num{-7.76} & \num{0.497} & \num{0.413} & \num{-48.5} \\
-    18 & 2780 & \num{198.43} & \num{72.50} & \num{0.365} & \num{-8.75} & \num{0.409} & \num{0.361} & \num{-55.7} \\
-    19 & 2980 & \num{198.43} & \num{58.12} & \num{0.293} & \num{-10.67} & \num{0.302} & \num{0.283} & \num{-65.1} \\
-    20 & 3470 & \num{198.43} & \num{38.12} & \num{0.192} & \num{-14.33} & \num{0.187} & \num{0.183} & \num{-75.5} \\
-    21 & 4960 & \num{196.87} & \num{19.37} & \num{0.098} & \num{-20.14} & \num{0.093} & \num{0.093} & \num{-83.7} \\
-    22 & 9930 & \num{195.31} & \num{8.12} & \num{0.042} & \num{-27.62} & \num{0.038} & \num{0.038} & \num{-87.7} \\
-    23 & 19860 & \num{196.87} & \num{4.37} & \num{0.022} & \num{-33.07} & \num{0.018} & \num{0.018} & \num{-88.9} \\
+    1 & 198 & \num{218.75} & \num{5.31} & \num{0.024} & \num{-32.30} & \num{0.013} \\
+    2 & 496 & \num{212.50} & \num{8.43} & \num{0.040} & \num{-28.03} & \num{0.034} \\
+    3 & 993 & \num{206.25} & \num{16.87} & \num{0.082} & \num{-21.75} & \num{0.079} \\
+    4 & 1490 & \num{201.56} & \num{32.18} & \num{0.160} & \num{-15.94} & \num{0.161} \\
+    5 & 1780 & \num{201.56} & \num{49.06} & \num{0.243} & \num{-12.27} & \num{0.265} \\
+    6 & 1980 & \num{200.00} & \num{68.75} & \num{0.344} & \num{-9.28} & \num{0.411} \\
+    7 & 2080 & \num{200.00} & \num{81.87} & \num{0.409} & \num{-7.76} & \num{0.537} \\
+    8 & 2130 & \num{201.56} & \num{88.12} & \num{0.437} & \num{-7.19} & \num{0.622} \\
+    9 & 2180 & \num{200.00} & \num{95.00} & \num{0.475} & \num{-6.47} & \num{0.724} \\
+    10 & 2230 & \num{200.00} & \num{100.62} & \num{0.503} & \num{-5.97} & \num{0.836} \\
+    11 & 2260 & \num{200.00} & \num{102.50} & \num{0.512} & \num{-5.81} & \num{0.901} \\
+    12 & 2310 & \num{200.00} & \num{106.25} & \num{0.531} & \num{-5.49} & \num{0.981} \\
+    13 & 2360 & \num{200.00} & \num{106.25} & \num{0.531} & \num{-5.49} & \num{0.997} \\
+    14 & 2410 & \num{200.00} & \num{105.00} & \num{0.525} & \num{-5.60} & \num{0.942} \\
+    15 & 2480 & \num{200.00} & \num{101.25} & \num{0.506} & \num{-5.91} & \num{0.807} \\
+    16 & 2580 & \num{200.00} & \num{91.87} & \num{0.459} & \num{-6.76} & \num{0.625} \\
+    17 & 2680 & \num{200.00} & \num{81.87} & \num{0.409} & \num{-7.76} & \num{0.497} \\
+    18 & 2780 & \num{198.43} & \num{72.50} & \num{0.365} & \num{-8.75} & \num{0.409} \\
+    19 & 2980 & \num{198.43} & \num{58.12} & \num{0.293} & \num{-10.67} & \num{0.302} \\
+    20 & 3470 & \num{198.43} & \num{38.12} & \num{0.192} & \num{-14.33} & \num{0.187} \\
+    21 & 4960 & \num{196.87} & \num{19.37} & \num{0.098} & \num{-20.14} & \num{0.093} \\
+    22 & 9930 & \num{195.31} & \num{8.12} & \num{0.042} & \num{-27.62} & \num{0.038} \\
+    23 & 19860 & \num{196.87} & \num{4.37} & \num{0.022} & \num{-33.07} & \num{0.018} \\
     \bottomrule
   \end{tabular}
   \caption{Частотна характеристика смугового RLC-фільтра. $R_2 = \SI{4520}{\ohm}$, $C = \SI{98}{\nano\farad}$,
-           $L = \SI{47}{\milli\henry}$, $R_L = \SI{84.7}{\ohm}$. $G_\text{ідеал}$ — за \eqref{eq:bp};
-           $G_{R_L}$ і $\delta_{R_L}$ — модель з опором обмотки \eqref{eq:bp-rl}}
+           $L = \SI{47}{\milli\henry}$, $R_L = \SI{84.7}{\ohm}$. $G_\text{ідеал}$ — за \eqref{eq:bp}}
   \label{tab:bp}
 \end{table}
 
@@ -518,9 +820,6 @@ $G_\text{max} = \num{0.531}$ виміряно на двох частотах, \S
 $f_{0,\text{теор}} = \SI{2345}{\hertz}$. Індуктивність котушки не вимірювали, але з
 $f_{0,\text{експ}}$ і виміряної $C$ отримуємо
 $L_\text{еф} = 1/\bigl[(2\pi f_0)^2 C\bigr] = \SI{47.4 \pm 1.0}{\milli\henry}$, що збігається з маркуванням.
-У моделі \eqref{eq:bp-rl} максимум $G$ припадає на \SI{2366}{\hertz}, а нульова фаза — на \SI{2327}{\hertz}:
-з урахуванням втрат критерії максимуму амплітуди і збігу фаз розходяться приблизно на \SI{40}{\hertz}.
-Виміряна $f_0$ лежить між ними.
 
 \textbf{Смуга і добротність.} Поріг $G_\text{max}/\sqrt2 = \num{0.376}$. Інтерполяцією \eqref{eq:interp}
 між точками № 6–7 і № 17–18 табл.~\ref{tab:bp}:
@@ -539,10 +838,6 @@ $L_\text{еф} = 1/\bigl[(2\pi f_0)^2 C\bigr] = \SI{47.4 \pm 1.0}{\milli\henry}$
       \addplot[gray, thick, dashed, domain=2.18:4.4, samples=300]
         ({10^x}, {(2*pi*10^x*\Lind)/sqrt((\Rtwo*(1-(2*pi*10^x)^2*\Lind*\Ccap))^2 + (2*pi*10^x*\Lind)^2)});
       \addlegendentry{ідеальна модель \eqref{eq:bp}}
-      \addplot[color=series2, thick, domain=2.18:4.4, samples=300]
-        ({10^x}, {1/sqrt((1 + \Rtwo*\RL/(\RL^2 + (2*pi*10^x*\Lind)^2))^2
-          + (\Rtwo*(2*pi*10^x*\Ccap - 2*pi*10^x*\Lind/(\RL^2 + (2*pi*10^x*\Lind)^2)))^2)});
-      \addlegendentry{модель з $R_L$ \eqref{eq:bp-rl}}
       \addplot[color=series1, only marks, mark=*, mark size=1.8pt] coordinates {
         (198,0.0243) (496,0.0397) (993,0.0818) (1490,0.1597) (1780,0.2434) (1980,0.3438)
         (2080,0.4094) (2130,0.4372) (2180,0.4750) (2230,0.5031) (2260,0.5125) (2310,0.5312)
@@ -563,10 +858,6 @@ $L_\text{еф} = 1/\bigl[(2\pi f_0)^2 C\bigr] = \SI{47.4 \pm 1.0}{\milli\henry}$
       xmin=1700, xmax=3100, ymin=0.2, ymax=0.62,
       scaled x ticks=false, xtick={1800,2000,...,3000}, xticklabel style={/pgf/number format/1000 sep={\,}},
     ]
-      \addplot[color=series2, thick, domain=1700:3100, samples=200]
-        {1/sqrt((1 + \Rtwo*\RL/(\RL^2 + (2*pi*x*\Lind)^2))^2
-          + (\Rtwo*(2*pi*x*\Ccap - 2*pi*x*\Lind/(\RL^2 + (2*pi*x*\Lind)^2)))^2)};
-      \addlegendentry{модель з $R_L$}
       \addplot[color=series1, only marks, mark=*, mark size=1.8pt] coordinates {
         (1780,0.2434) (1980,0.3438) (2080,0.4094) (2130,0.4372) (2180,0.4750) (2230,0.5031)
         (2260,0.5125) (2310,0.5312) (2360,0.5312) (2410,0.5250) (2480,0.5062) (2580,0.4594)
@@ -590,20 +881,9 @@ $L_\text{еф} = 1/\bigl[(2\pi f_0)^2 C\bigr] = \SI{47.4 \pm 1.0}{\milli\henry}$
 Поблизу резонансу вона дає $G_\text{max} = 1$ і смугу \SI{359}{\hertz}, тоді як виміряний $G_\text{max}$
 майже вдвічі менший, а смуга вдвічі ширша. На найнижчій частоті (\SI{198}{\hertz}) ідеальна модель
 теж занижує $G$ майже вдвічі: ідеальна котушка там — майже коротке замикання, а реальна має
-опір $R_L$, тому $G \to R_L/(R_2 + R_L) = \num{0.018}$. Модель \eqref{eq:bp-rl} з $R_L = \SI{84.7}{\ohm}$
-відтворює форму всієї кривої (рис.~\ref{fig:bp-wide}), а поблизу резонансу виміряні $G$ нижчі за
-модельні не більше ніж на \SI{6}{\percent}. За наближенням \eqref{eq:rp}:
-\begin{equation*}
-  R_p = \frac{L}{CR_L} = \SI{5.66}{\kilo\ohm}, \qquad
-  G_\text{max} \approx \frac{R_p}{R_2 + R_p} = \num{0.556}, \qquad
-  Q \approx (R_2\parallel R_p)\sqrt{C/L} = \num{3.63}.
-\end{equation*}
-Точний розрахунок за \eqref{eq:bp-rl} дає $G_\text{max} = \num{0.560}$, $\Delta f = \SI{646}{\hertz}$,
-$Q = \num{3.66}$. Виміряні значення трохи гірші: $G_\text{max}$ на \SI{5}{\percent} нижчий, смуга на
-\SI{13}{\percent} ширша. Модель збігається з експериментом, якщо взяти ефективний опір втрат
-\SIrange{95}{110}{\ohm}, тобто на \SIrange{10}{30}{\percent} більший за опір обмотки на постійному струмі.
-Такий приріст на кілогерцових частотах можуть дати втрати в осерді й скін-ефект у проводі, а також
-навантаження контуру входом осцилографа.
+опір $R_L$, тому $G \to R_L/(R_2 + R_L) = \num{0.018}$. Отже, основна причина розбіжності — втрати
+в реальній котушці (опір обмотки, втрати в осерді), а також навантаження контуру входом осцилографа:
+вони знижують максимум передавання і розширюють смугу.
 
 \subsection{Похибки}
 Показання розмаху на осцилографі змінюються кроком $\approx\SI{3.1}{\milli\volt}$. Похибку кожного
@@ -624,22 +904,21 @@ $\approx\SI{1.4}{\percent}$, а на дальніх ділянках, де $V_\t
   \centering
   \begin{tabular}{@{}lcccc@{}}
     \toprule
-    Величина & Ідеальна модель & Модель з $R_o$ / $R_L$ & Експеримент & Відхилення, \% \\
+    Величина & Ідеальна модель & Модель з $R_o$ & Експеримент & Відхилення, \% \\
     \midrule
     $\tau$, мкс & \num{97.7} & \num{102.6} & \num{104.8 \pm 5.7} & $+7.2$ / $+2.1$ \\
     $f_{c,\text{НЧ}}$, Гц (АЧХ) & \num{1629} & — & \num{1672 \pm 56} & $+2.6$ \\
     $f_{c,\text{ВЧ}}$, Гц (АЧХ) & \num{1629} & — & \num{1635 \pm 39} & $+0.4$ \\
     $f_{c,\tau}$, Гц & \num{1629} & \num{1551} & \num{1519 \pm 83} & $-6.7$ / $-2.1$ \\
     \midrule
-    $f_0$, Гц & \num{2345} & \numrange{2327}{2366} & \num{2335 \pm 25} & $-0.4$ \\
-    $G_\text{max}$ & \num{1} & \num{0.560} & \num{0.531 \pm 0.009} & — / $-5.2$ \\
-    $\Delta f$, Гц & \num{359} & \num{646} & \num{728 \pm 29} & — / $+12.7$ \\
-    $Q$ & \num{6.53} & \num{3.66} & \num{3.21 \pm 0.13} & — / $-12.4$ \\
+    $f_0$, Гц & \num{2345} & — & \num{2335 \pm 25} & $-0.4$ \\
+    $G_\text{max}$ & \num{1} & — & \num{0.531 \pm 0.009} & $-46.9$ \\
+    $\Delta f$, Гц & \num{359} & — & \num{728 \pm 29} & $+102.8$ \\
+    $Q$ & \num{6.53} & — & \num{3.21 \pm 0.13} & $-50.8$ \\
     \bottomrule
   \end{tabular}
   \caption{Порівняння теорії та експерименту. Відхилення — відносно ідеальної моделі / моделі з
-           $R_o = \SI{50}{\ohm}$ (для $\tau$) або з $R_L$ (для смугового фільтра).
-           Для $f_0$ модель з $R_L$ дає діапазон між нульовою фазою і максимумом $G$}
+           $R_o = \SI{50}{\ohm}$ (для $\tau$)}
   \label{tab:summary}
 \end{table}
 
@@ -679,11 +958,9 @@ $\Delta f = \SI{728 \pm 29}{\hertz}$ \textperiodcentered\ $Q = \num{3.21 \pm 0.1
         $1/(2\pi\sqrt{LC}) = \SI{2345}{\hertz}$ (відхилення \SI{0.4}{\percent}) і підтверджує маркування
         котушки: $L_\text{еф} = \SI{47.4 \pm 1.0}{\milli\henry}$. Втрати в реальній котушці суттєво змінюють
         форму резонансної кривої. Замість ідеальних $G_\text{max} = 1$ і $Q = \num{6.5}$ отримано
-        $G_\text{max} = \num{0.531}$, $\Delta f = \SI{728 \pm 29}{\hertz}$ і $Q = \num{3.21 \pm 0.13}$. Модель з опором
-        обмотки $R_L = \SI{84.7}{\ohm}$ пояснює основну частину розбіжності ($G_\text{max} = \num{0.560}$,
-        $Q = \num{3.66}$). Залишок у \SIrange{5}{13}{\percent} відповідає ефективному опору втрат
-        \SIrange{95}{110}{\ohm} на частоті резонансу; його можуть давати втрати в осерді, скін-ефект
-        і навантаження осцилографом.
+        $G_\text{max} = \num{0.531}$, $\Delta f = \SI{728 \pm 29}{\hertz}$ і $Q = \num{3.21 \pm 0.13}$. Розбіжність
+        пояснюється втратами в котушці (опір обмотки $R_L = \SI{84.7}{\ohm}$, втрати в осерді) та
+        навантаженням осцилографом: вони знижують максимум передавання і розширюють смугу.
 \end{enumerate}
 
 % Розкоментуйте, якщо цитуєте джерела через \cite{} (записи — у references.bib):
