@@ -1,0 +1,523 @@
+% !TeX program = xelatex
+% Використовується оригінальний клас курсу. Компілятор — XeLaTeX.
+\documentclass[ukrainian]{ucaphyslab}
+
+\labtitle{ДОСЛІДЖЕННЯ ЛІНІЙНИХ ТА ІМПУЛЬСНИХ СТАБІЛІЗАТОРІВ НАПРУГИ}
+\labsubtitle{Лабораторна робота № 8}
+\student{Довбенчук Олена}
+\student{Кульбаба Андрій}
+\student{Магарита Ія}
+\teacher{Володимир Коломієць}
+\makeatletter
+\renewcommand{\ucu@labelstudent}{Студенти}
+\renewcommand{\ucu@labelteacher}{Викладач}
+\makeatother
+
+\usepackage{amsmath,graphicx,booktabs,float,pgfplots,pgfplotstable,xfp}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\definecolor{series1}{HTML}{2A78D6}
+\definecolor{series2}{HTML}{EB6834}
+% Підтримка компіляції з папки звіту та з кореня проєкту Overleaf.
+\graphicspath{
+  {./}
+  {latex/}
+  {physics/latex/}
+  {images/}
+  {latex/images/}
+  {physics/latex/images/}
+  {logo/}
+  {latex/logo/}
+  {physics/latex/logo/}
+}
+
+% Першоджерело для таблиць 1 і 6 та всіх шести графіків:
+% vin — В, iin — А, vout — В, iout — А.
+% flag=1 — виправлений запис струму. flag=2 — підтверджений нетиповий відлік.
+% Цифри в цих блоках вводять з крапкою. У звіті вони друкуються з комою.
+\pgfplotstableread{
+vin iin   vout iout flag
+9   0.052 5.14 0.05 1
+9   0.100 5.13 0.10 0
+9   0.202 5.10 0.20 0
+}\LinNine
+\pgfplotstableread{
+vin iin   vout iout flag
+12  0.051 5.07 0.05 2
+12  0.100 5.04 0.10 0
+12  0.202 5.02 0.20 2
+}\LinTwelve
+\pgfplotstableread{
+vin iin   vout iout flag
+9   0.044 4.99 0.05 0
+9   0.077 4.92 0.10 0
+9   0.141 4.82 0.20 0
+}\BuckNine
+\pgfplotstableread{
+vin iin   vout iout flag
+12  0.037 4.96 0.05 0
+12  0.063 4.90 0.10 0
+12  0.110 4.73 0.20 0
+}\BuckTwelve
+
+\newcommand{\Uin}{U_{\text{вх}}}
+\newcommand{\Uout}{U_{\text{вих}}}
+\newcommand{\Iin}{I_{\text{вх}}}
+\newcommand{\Iout}{I_{\text{вих}}}
+\newcommand{\Pin}{P_{\text{вх}}}
+\newcommand{\Pout}{P_{\text{вих}}}
+\newcommand{\Ploss}{P_{\text{втр}}}
+\newcommand{\Rout}{r_{\text{вих}}}
+\newcommand{\Kin}{k_{\text{вх}}}
+\newcommand{\ton}{t_{\mathrm{on}}}
+\newcommand{\nodata}{\textemdash}
+\newcommand{\decval}[2]{\pgfmathprintnumber[fixed,precision=#1,fixed zerofill,use comma,1000 sep={}]{\fpeval{#2}}}
+\newcommand{\unusualvoltage}{\textsuperscript{†}}
+
+% Отримуємо числа з одного рядка до початку вирівнювання в tabular.
+\newcommand{\energyrow}[2]{%
+  \pgfplotstablegetelem{#2}{vin}\of{#1}\edef\labvin{\pgfplotsretval}%
+  \pgfplotstablegetelem{#2}{iin}\of{#1}\edef\labiin{\pgfplotsretval}%
+  \pgfplotstablegetelem{#2}{vout}\of{#1}\edef\labvout{\pgfplotsretval}%
+  \pgfplotstablegetelem{#2}{iout}\of{#1}\edef\labiout{\pgfplotsretval}%
+  \pgfplotstablegetelem{#2}{flag}\of{#1}\edef\labflag{\pgfplotsretval}%
+  \edef\labnext{\noexpand\energycells{\labvin}{\labiin}{\labvout}{\labiout}{\labflag}}\labnext}
+\newcommand{\energycells}[5]{%
+  \decval{1}{#1} & \decval{3}{#2} &
+  \decval{2}{#3}\ifnum#5=2\unusualvoltage\fi & \decval{2}{#4} &
+  \decval{3}{#1*#2} & \decval{4}{#3*#4} &
+  \decval{4}{#1*#2-#3*#4} & \decval{1}{100*#3*#4/(#1*#2)}\\}
+\newcommand{\energytable}[2]{%
+  \begin{tabular}{@{}rrrrrrrr@{}}\toprule
+  \cmidrule(lr){1-4}\cmidrule(lr){5-8}
+  $\Uin$ & $\Iin$ & $\Uout$ & $\Iout$ &
+  $\Pin$ & $\Pout$ & $\Ploss$ & $\eta$\\
+  В & А & В & А & Вт & Вт & Вт & \%\\ \midrule
+  \energyrow{#1}{0}\energyrow{#1}{1}\energyrow{#1}{2}
+  \addlinespace[3pt]
+  \energyrow{#2}{0}\energyrow{#2}{1}\energyrow{#2}{2}
+  \bottomrule\end{tabular}}
+\pgfplotsset{
+  linplot/.style={series1,thick,mark=*,mark size=1.9pt},
+  linspect/.style={series1,thick,dashed,mark=o,mark size=2.2pt},
+  buckplot/.style={series2,thick,mark=square*,mark size=1.8pt}}
+\newcommand{\dataplot}[3]{%
+  \addplot+[#1] table[x expr=1000*\thisrow{iout},y expr={#2}]{#3};}
+\newcommand{\voltexpr}{\thisrow{vout}}
+\newcommand{\effexpr}{100*\thisrow{vout}*\thisrow{iout}/(\thisrow{vin}*\thisrow{iin})}
+\newcommand{\lossexpr}{\thisrow{vin}*\thisrow{iin}-\thisrow{vout}*\thisrow{iout}}
+\newcommand{\scopeimg}[2]{%
+  \begin{minipage}[t]{0.477\linewidth}\centering
+  \includegraphics[width=.94\linewidth]{#1.jpg}\par
+  \small\textbf{img-#1}\enspace #2\par
+  \end{minipage}}
+
+\begin{document}
+\maketitlepage
+
+\section{Мета роботи}
+Порівняти, як лінійний стабілізатор L7805ACV та понижувальний
+імпульсний перетворювач XL4015E1 підтримують вихід близько 5~В
+за різних напруг живлення і струмів навантаження. Визначити
+ККД і втрати обох пристроїв. За осцилограмами вузла перемикання
+XL4015E1 оцінити період і частку часу, протягом якої силовий ключ увімкнений.
+
+\section{Прилади та обладнання}
+Ми використовували лабораторний блок живлення, мультиметр, електронне
+навантаження ATORCH, стабілізатор L7805ACV та модуль XL4015E1.
+Сигнал у вузлі SW спостерігали на каналі CH1 осцилографа FNIRSI 2C53P.
+За характеристиками виробника це двоканальний осцилограф зі смугою
+пропускання 50~МГц і максимальною частотою дискретизації
+250~млн відліків/с. На збережених кадрах масштаб часу становив
+2~мкс/поділку під навантаженням та 0,5~мкс/поділку без навантаження.
+\section{Теоретичні відомості}
+У лінійному стабілізаторі різниця між вхідною та вихідною напругами
+припадає на регулювальний елемент. Імпульсний перетворювач періодично вмикає силовий ключ, дросель накопичує енергію та підтримує струм
+між перемиканнями, а вихідний конденсатор згладжує напругу.
+Для обох схем енергетичний баланс в усталеному режимі має вигляд
+\begin{align}
+  \Pin &= \Uin\Iin, & \Pout &= \Uout\Iout, \label{eq:powers}\\
+  \Ploss &= \Pin-\Pout, & \eta &= \frac{\Pout}{\Pin}\cdot100\%.
+  \label{eq:eta}
+\end{align}
+Тут $U$ та $I$ означають постійну напругу й середній струм на вході
+або виході. Потужності $P$ вимірюються у ватах. Якщо власний струм
+лінійного стабілізатора малий порівняно зі струмом навантаження, то
+$\Iin\approx\Iout$ і $\eta_{\text{лін}}\approx(\Uout/\Uin)\cdot100\%$.
+Підставивши $\Iin=\Iout+I_q$ у~\eqref{eq:powers}, отримуємо
+\begin{equation}
+  \Ploss=(\Uin-\Uout)\Iout+\Uin I_q ,
+\end{equation}
+де $I_q$ — струм власного споживання стабілізатора. Перший доданок
+пояснює, чому за тієї самої вихідної потужності більша різниця
+напруг зазвичай посилює нагрівання лінійного стабілізатора.
+
+Для двох точок за однакової вхідної напруги нахил вихідної характеристики
+дає ефективний вихідний опір $\Rout$. За однакового струму навантаження
+зміна виходу при переході від 9 до 12~В визначає коефіцієнт $\Kin$.
+\begin{equation}
+  \Rout=-\left.\frac{\Delta\Uout}{\Delta\Iout}\right|_{\Uin=\mathrm{const}},
+  \qquad
+  \Kin=\left.\frac{\Delta\Uout}{\Delta\Uin}\right|_{\Iout=\mathrm{const}}.
+  \label{eq:regulation}
+\end{equation}
+Менший модуль коефіцієнта відповідає меншій зміні вихідної напруги
+в обраному інтервалі.
+
+\clearpage
+\section{Хід роботи та результати вимірювань}
+\subsection{Енергетичні характеристики обох стабілізаторів}
+
+Для кожного стабілізатора ми дослідили шість режимів роботи
+за вхідних напруг 9 та 12~В і різних струмів навантаження.
+Виміряли напругу та струм на вході й виході, після чого
+за формулами~\eqref{eq:powers} і~\eqref{eq:eta}
+розрахували потужності, втрати енергії та ККД.
+
+\setcounter{table}{0}
+\begin{table}[H]\centering
+  \caption{Лінійний стабілізатор L7805ACV}
+  \label{tab:linear}
+  \energytable{\LinNine}{\LinTwelve}
+\end{table}
+
+Значення 5,07 та 5,02~В, позначені символом †,
+використано як наближені оцінки для двох сумнівних
+експериментальних відліків (5,51 та 6,30~В).
+
+Аналізуючи отримані результати, бачимо, що вихідна
+напруга лінійного стабілізатора залишається близькою
+до номінальних 5~В. Зі збільшенням струму навантаження
+зростають втрати потужності. За вхідної напруги 9~В
+ККД становить 54,9--57,0~\%, а за 12~В з урахуванням
+наближених значень --- 41,4--42,0~\%.
+Це узгоджується з принципом роботи лінійного стабілізатора,
+у якому надлишкова потужність розсіюється у вигляді тепла.
+
+\setcounter{table}{5}
+\begin{table}[H]\centering
+  \caption{Імпульсний перетворювач XL4015E1}
+  \label{tab:buck}
+  \energytable{\BuckNine}{\BuckTwelve}
+\end{table}
+
+Зі збільшенням струму навантаження вихідна напруга
+імпульсного перетворювача зменшилася з 4,99 до 4,82~В
+за живлення 9~В та з 4,96 до 4,73~В за живлення 12~В.
+
+Водночас імпульсний перетворювач має вищий ККД
+та менші втрати потужності в усіх досліджених режимах.
+
+
+\subsection*{Приклад розрахунку за 12 В і 0,10 А}
+Для XL4015E1 $\Pin=12{,}0\cdot0{,}063=0{,}756$~Вт,
+$\Pout=4{,}90\cdot0{,}10=0{,}490$~Вт. Отже,
+$\Ploss=0{,}756-0{,}490=0{,}266$~Вт і
+$\eta=(0{,}490/0{,}756)\cdot100\%=64{,}8\%$.
+Для L7805ACV у цьому режимі $\Pin=1{,}200$~Вт та
+$\Pout=0{,}504$~Вт. Втрати становлять 0,696~Вт, ККД 42,0~\%.
+
+\clearpage
+\section{Обробка результатів}
+\subsection{Вплив навантаження та напруги живлення}
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 3,horizontal sep=9mm,vertical sep=7mm},
+  width=.37\linewidth,height=31mm,scale only axis,
+  xmin=38,xmax=212,xtick={50,100,200},scaled ticks=false,
+  tick label style={font=\footnotesize},label style={font=\small},
+  title style={font=\small\bfseries},grid=major,
+  grid style={black!13},axis line style={black!55},tick align=outside,
+  /pgf/number format/use comma]
+  \nextgroupplot[title={Вхід 9 В},ylabel={$\Uout$, В},ymin=4.45,ymax=6.55,ytick={4.5,5,5.5,6,6.5},xticklabels=\empty]
+    \addplot[black!80,thick,densely dotted,no marks] coordinates {(38,5)(212,5)};
+    \dataplot{linplot}{\voltexpr}{\LinNine}
+    \dataplot{buckplot}{\voltexpr}{\BuckNine}
+  \nextgroupplot[title={Вхід 12 В},ymin=4.45,ymax=6.55,ytick={4.5,5,5.5,6,6.5},yticklabels=\empty,xticklabels=\empty]
+    \addplot[black!80,thick,densely dotted,no marks] coordinates {(38,5)(212,5)};
+    \dataplot{linspect}{\voltexpr}{\LinTwelve}
+    \dataplot{buckplot}{\voltexpr}{\BuckTwelve}
+  \nextgroupplot[ylabel={$\eta$, \%},ymin=35,ymax=81,ytick={40,50,60,70,80},xticklabels=\empty]
+    \dataplot{linplot}{\effexpr}{\LinNine}
+    \dataplot{buckplot}{\effexpr}{\BuckNine}
+  \nextgroupplot[ymin=35,ymax=81,ytick={40,50,60,70,80},yticklabels=\empty,xticklabels=\empty]
+    \addplot[black!80,thick,densely dotted,no marks] coordinates {(50,41.667)(200,41.667)};
+    \dataplot{linspect}{\effexpr}{\LinTwelve}
+    \dataplot{buckplot}{\effexpr}{\BuckTwelve}
+  \nextgroupplot[ylabel={$\Ploss$, Вт},xlabel={$\Iout$, мА},ymin=0,ymax=1.5,ytick={0,0.4,0.8,1.2}]
+    \dataplot{linplot}{\lossexpr}{\LinNine}
+    \dataplot{buckplot}{\lossexpr}{\BuckNine}
+  \nextgroupplot[xlabel={$\Iout$, мА},ymin=0,ymax=1.5,ytick={0,0.4,0.8,1.2},yticklabels=\empty]
+    \addplot[black!80,thick,densely dotted,no marks] coordinates {(50,.35)(200,1.4)};
+    \dataplot{linspect}{\lossexpr}{\LinTwelve}
+    \dataplot{buckplot}{\lossexpr}{\BuckTwelve}
+\end{groupplot}
+\end{tikzpicture}
+\caption{Сині кола — вимірювання L7805ACV, помаранчеві квадрати —
+вимірювання XL4015E1. Угорі пунктир показує номінальні 5~В.
+У правому стовпці пунктиром також нанесено модельні ККД та втрати
+L7805ACV за 12~В.}
+\label{fig:graphs}
+\end{figure}
+
+За 9~В та зміни навантаження від 0,05 до 0,20~А напруга L7805ACV
+зменшилася на 0,04~В. Звідси
+$\Rout=(5{,}14-5{,}10)/(0{,}20-0{,}05)\approx0{,}27$~Ом.
+Для XL4015E1 за тими самими крайніми струмами отримано
+1,13~Ом за 9~В та 1,53~Ом за 12~В.Для L7805ACV за вхідної напруги 12~В
+з використанням наближених значень вихідної
+напруги отримали оцінку вихідного опору
+\[
+  \Rout =
+  \frac{5{,}07-5{,}02}{0{,}20-0{,}05}
+  \approx 0{,}33~\text{Ом}.
+\]
+
+За фіксованого струму 0,10~А отримано
+$\Kin=(5{,}04-5{,}13)/(12-9)=-0{,}030$~В/В для L7805ACV
+та $(4{,}90-4{,}92)/(12-9)\approx-0{,}0067$~В/В для XL4015E1.
+\clearpage
+\subsection{Перемикання XL4015E1 у вузлі SW}
+
+\setcounter{table}{3}
+\begin{table}[H]\centering
+\caption{Режими вимірювання та часові характеристики вузла SW}
+\label{tab:sw}
+\begin{tabular}{@{}lrrrl@{}}\toprule
+№ & $\Uin$, В & $\Iout$, А & $\Uout$, В & Осцилограма\\\midrule
+1. & 12 & 0    & 5,06 & 2.jpg\\
+2. & 12 & 0,15 & 4,92 & 4.jpg\\
+3. & 12 & 0,25 & 4,81 & 5.jpg\\
+4. & 12 & 0,40 & 4,49 & 6.jpg\\
+5. &  9 & 0,40 & 4,67 & 9.jpg\\\bottomrule
+\end{tabular}\par\medskip
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+Фото & $T_s$ & $\ton$ & $t_{\mathrm{off}}$ & $f_s$ & $D$ &
+$D_{\text{теор}}$ & $\overline U_{\mathrm{SW,мод}}$\\
+ & мкс & мкс & мкс & кГц & \% & \% & В\\\midrule
+2 & \nodata & $\approx0{,}42$ & \nodata & \nodata & \nodata & \nodata & \nodata\\
+4 & 5,36 & 2,56 & 2,80 & 187 & 47,8 & 41,0 & 5,73\\
+5 & 5,36 & 2,52 & 2,84 & 187 & 47,0 & 40,1 & 5,64\\
+6 & 5,36 & 2,48 & 2,88 & 187 & 46,3 & 37,4 & 5,55\\
+9 & 5,36 & 3,48 & 1,88 & 187 & 64,9 & 51,9 & 5,84\\\bottomrule
+\end{tabular}
+\end{table}
+На чотирьох кадрах під навантаженням ми зчитали тривалість
+високого рівня між курсорами, а період оцінили за відстанню між
+однаковими фронтами. Наприклад, на фото~6 два повні цикли займають
+близько 5,36 поділки за масштабу 2~мкс/поділку. Звідси
+\[
+ T_s\approx\frac{5{,}36\cdot2}{2}~\text{мкс}=5{,}36~\text{мкс},
+ \quad t_{\mathrm{off}}=T_s-\ton\approx2{,}88~\text{мкс},
+ \quad D=\frac{\ton}{T_s}\approx46{,}3\%.
+\]
+На фото~2 видно лише один імпульс. За його фронтами ми оцінили
+$\ton\approx0{,}42$~мкс. Для визначення періоду бракує наступного імпульсу.
+
+Для порівняння використали модель ідеального понижувального
+перетворювача за неперервного струму дроселя. З балансу
+вольт-секунд $(\Uin-\Uout)\ton=\Uout(T_s-\ton)$ одержали
+$D_{\text{теор}}=\Uout/\Uin$. За однакового струму 0,40~А зниження
+живлення з 12 до 9~В супроводжувалося збільшенням заповнення
+від 46,3 до 64,9~\%. Модель передбачає той самий напрям зміни.
+
+Середню напругу SW відносно землі ми не виміряли. На кадрах
+збережено змінну складову, тому абсолютні рівні напруги невідомі.
+В останньому стовпці навели модельну оцінку
+$\overline U_{\mathrm{SW,мод}}=D\Uin$ для рівнів 0 і $\Uin$.
+\clearpage
+\subsection{Осцилограми вузла SW}
+\begin{figure}[H]\centering
+  \scopeimg{4}{$\Uin=12$ В, $\Iout=0{,}15$ А\\ $\ton=2{,}56$ мкс}\hfill
+  \scopeimg{5}{$\Uin=12$ В, $\Iout=0{,}25$ А\\ $\ton=2{,}52$ мкс}\par\medskip
+  \scopeimg{6}{$\Uin=12$ В, $\Iout=0{,}40$ А\\ $\ton=2{,}48$ мкс}\hfill
+  \scopeimg{9}{$\Uin=9$ В, $\Iout=0{,}40$ А\\ $\ton=3{,}48$ мкс}\par\medskip
+  \begin{minipage}[c]{.477\linewidth}\centering
+  \includegraphics[width=.94\linewidth]{2.jpg}
+  \small\textbf{img-2}\enspace $\Uin=12$ В, $\Iout=0$ А\\
+  $\Delta X\approx0{,}50$ мкс
+  \end{minipage}\hfill
+  \begin{minipage}[c]{.477\linewidth}\raggedright\small
+  На осцилограмах img-4, img-5, img-6 та img-9 розгортка
+  становить 2~мкс/поділку, на img-2 — 500~нс/поділку.
+  Без навантаження видно короткий імпульс, спад і затухання
+  коливань.
+  \end{minipage}
+  \caption{Осцилограми вузла SW. Номери відповідають оригінальним
+  файлам та записам у табл.~\ref{tab:sw}. Вертикальні лінії
+  показують позиції часових курсорів.}
+  \label{fig:scopes}
+\end{figure}
+
+\subsection{Пульсації вихідної напруги XL4015E1}
+
+\setcounter{table}{4}
+\begin{table}[H]
+  \centering
+  \caption{Вихідні пульсації DC--DC модуля}
+  \label{tab:ripple}
+  \begin{tabular}{cccccl}
+    \toprule
+    № & $\Uin$, В & $\Iout$, А & $\Uout$, В &
+    $\Delta U_{\text{вих,pp}}$, мВ & Характер сигналу \\
+    \midrule
+    1 & 12,0 & 0,10 & 4,90 & --- & --- \\
+    2 & 12,0 & 0,20 & 4,73 & --- & --- \\
+    3 & 12,0 & 0,40 & 4,49 & --- & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Зі збільшенням струму навантаження від 0,10 до 0,40~А
+вихідна напруга перетворювача зменшилася
+з 4,90 до 4,49~В.
+
+Розмах вихідних пульсацій визначається за формулою
+\[
+  \Delta U_{\text{вих,pp}}=U_{\max}-U_{\min}.
+\]
+
+За наявними осцилограмами визначити розмах вихідних
+пульсацій неможливо, оскільки вони були отримані
+у вузлі перемикання SW.
+
+Теоретично розмах ємнісної складової пульсацій
+у режимі неперервної провідності можна оцінити як
+\[
+  \Delta U_{C,pp}\approx
+  \frac{\Delta I_L}{8f_sC}.
+\]
+
+На величину пульсацій також впливають внутрішній
+опір конденсатора та комутаційні процеси.
+
+\section{Оцінка похибок вимірювань}
+Для фото~6 ми оцінили внесок зчитування фронтів у похибку періоду.
+На шкалі 50~пікселів відповідають 2~мкс. Якщо кожен із двох крайніх
+фронтів локалізовано в межах одного пікселя, то для інтервалу у два
+періоди гранична похибка зчитування становить два пікселі. Для одного
+періоду одержуємо
+\[
+ \Delta T_{\text{зчит}}\approx
+ \frac{2~\text{пікс.}}{2}\cdot\frac{2~\text{мкс}}{50~\text{пікс.}}
+ =0{,}04~\text{мкс},\qquad
+ \frac{\Delta T_{\text{зчит}}}{T_s}\cdot100\%\approx0{,}75\%.
+\]
+
+Для вимірювання постійної напруги та вхідного струму
+ми використовували FNIRSI 2C53P у режимі мультиметра.
+За паспортними характеристиками приладу граничні
+похибки вимірювання становлять
+\[
+  \Delta U = 0{,}005U + 3q_U,
+  \qquad
+  \Delta I = 0{,}012I + 3q_I,
+\]
+де $q_U$ та $q_I$ -- ціна молодшого розряду
+відповідного діапазону вимірювання.
+
+Струм навантаження задавали вручну на електронному
+навантаженні ATORCH. Для оцінки прийняли
+$\Delta\Iout \approx 0{,}005$~А, що відповідає
+половині припущеного кроку налаштування 0,01~А.
+Точність підтримання заданого струму окремо не перевіряли.
+
+Розглянемо режим роботи L7805ACV за вхідної напруги
+12~В та струму навантаження 0,10~А.
+
+Граничні похибки прямих вимірювань становлять
+\begin{align*}
+  \Delta\Uin &=
+  0{,}005\cdot12+3\cdot0{,}001
+  =0{,}063~\text{В},\\
+  \Delta\Uout &=
+  0{,}005\cdot5{,}04+3\cdot0{,}001
+  =0{,}0282~\text{В},\\
+  \Delta\Iin &=
+  0{,}012\cdot0{,}100+3\cdot0{,}00001
+  =0{,}00123~\text{А}.
+\end{align*}
+
+Припускаючи рівномірний розподіл похибок,
+стандартні невизначеності визначаємо за формулою
+\[
+  u(x)=\frac{\Delta x}{\sqrt{3}}.
+\]
+
+Для незалежних вимірювань напруги та струму
+невизначеності потужності та ККД становлять
+\begin{align}
+  u(P)&=\sqrt{[Iu(U)]^2+[Uu(I)]^2},\\
+  u(\Ploss)&=
+  \sqrt{u(\Pin)^2+u(\Pout)^2},\\
+  u(\eta)&=\eta\sqrt{
+  \left(\frac{u(\Pin)}{\Pin}\right)^2+
+  \left(\frac{u(\Pout)}{\Pout}\right)^2}.
+\end{align}
+
+Підставивши отримані значення, для лінійного
+стабілізатора одержуємо
+\begin{align*}
+  u(\Pin)&\approx0{,}0093~\text{Вт},\\
+  u(\Pout)&\approx0{,}0146~\text{Вт},\\
+  u(\Ploss)&\approx0{,}0173~\text{Вт},\\
+  u(\eta)&\approx1{,}26~\text{в.п.}
+\end{align*}
+
+Отже, результати з урахуванням оціненої
+стандартної невизначеності становлять
+\begin{align*}
+  \Pin &= (1{,}200\pm0{,}009)~\text{Вт},\\
+  \Pout &= (0{,}504\pm0{,}015)~\text{Вт},\\
+  \Ploss &= (0{,}696\pm0{,}017)~\text{Вт},\\
+  \eta &= (42{,}0\pm1{,}3)\%.
+\end{align*}
+
+Аналогічно для імпульсного перетворювача XL4015E1
+за тих самих умов отримали
+\begin{align*}
+  \Pin &= (0{,}756\pm0{,}006)~\text{Вт},\\
+  \Pout &= (0{,}490\pm0{,}014)~\text{Вт},\\
+  \Ploss &= (0{,}266\pm0{,}015)~\text{Вт},\\
+  \eta &= (64{,}8\pm1{,}9)\%.
+\end{align*}
+
+За отриманими оцінками різниця між ККД обох
+стабілізаторів суттєво перевищує розраховані
+невизначеності. Це підтверджує вищу енергетичну
+ефективність імпульсного перетворювача в дослідженому
+режимі.
+
+\section{Висновки}
+
+У ході лабораторної роботи ми дослідили характеристики
+лінійного стабілізатора L7805ACV та імпульсного
+перетворювача XL4015E1 за різних напруг живлення
+та струмів навантаження.
+
+За вхідної напруги 9~В лінійний стабілізатор
+забезпечував стабільнішу вихідну напругу:
+при збільшенні струму від 50 до 200~мА вона
+зменшилася на 0,04~В, тоді як для імпульсного
+перетворювача спад становив 0,17~В.
+
+Імпульсний перетворювач продемонстрував вищий ККД
+та менші втрати потужності. За вхідної напруги 12~В
+і струму навантаження 0,10~А його ККД становив
+$(64{,}8\pm1{,}9)\%$, а для лінійного стабілізатора --
+$(42{,}0\pm1{,}3)\%$ з урахуванням оцінених невизначеностей.
+Втрати потужності становили відповідно 0,266 та 0,696~Вт.
+Зі збільшенням вхідної напруги ККД лінійного
+стабілізатора зменшувався через збільшення потужності,
+що розсіюється у вигляді тепла.
+
+За осцилограмами вузла SW визначили частоту перемикання
+близько 187~кГц. При зменшенні вхідної напруги
+з 12 до 9~В за струму 0,40~А коефіцієнт заповнення
+зріс із 46,3 до 64,9~\%, що якісно узгоджується
+з теорією роботи понижувального перетворювача.
+Без навантаження спостерігали короткий імпульс
+із подальшим загасанням коливань.
+\end{document}
